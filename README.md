@@ -124,6 +124,25 @@ Students can create an account directly from the **Create account** modal on the
 ---
 
 ## Screenshots
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/c272ae4c-cfc3-4795-a84b-cbdea27d4b79" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/714b3659-2508-44d5-8cc5-c3ec4dd3ba34" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/8d93f793-3a86-424a-8861-b19392005489" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/62dbb993-8e6a-4421-98a4-7142be0159b4" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/c93ceb8a-8e5a-417a-a2eb-2f9636369396" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f0b6d0ea-2c19-4ce2-9698-a12bf45d3687" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/e4ace70a-89b0-49b0-881d-fe7bab175eab" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/1c9b7488-a030-4bdf-8e30-4503419bbf04" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/e2ae6b12-0920-4764-8e9c-840cca6bcca3" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f3ae070f-4f50-40db-9005-d3b1615e86b4" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a81aa45d-3ee8-4397-b0d5-c677f00d37ed" />
 
-<!-- Add your updated screenshots below -->
-*Screenshots coming soon.*
+
+
+
+
+
+
+
+
+
+
