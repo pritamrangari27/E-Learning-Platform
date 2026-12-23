@@ -466,21 +466,119 @@
             border: 1px solid var(--line);
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-md);
+            overflow: hidden;
         }
 
-        .modal-header {
-            border-bottom: 1px solid var(--line);
-            padding: 1.15rem 1.5rem;
+        .auth-accent-bar {
+            height: 3px;
+            background: var(--accent);
         }
 
-        .modal-title {
-            font-size: 1.08rem;
-            font-weight: 700;
+        .auth-close {
+            position: absolute;
+            top: 0.9rem;
+            right: 0.95rem;
+            z-index: 2;
+        }
+
+        .auth-head {
+            text-align: center;
+            padding: 1.5rem 1.5rem 0.25rem;
+        }
+
+        .auth-brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--accent);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .auth-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
             color: var(--ink);
+            margin: 0;
+        }
+
+        .auth-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin: 0.2rem 0 0;
         }
 
         .modal-body {
-            padding: 1.5rem;
+            padding: 1.1rem 1.5rem 1.4rem;
+        }
+
+        .auth-input-wrap {
+            position: relative;
+        }
+
+        .auth-input-icon {
+            position: absolute;
+            left: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 0.9rem;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .auth-input-wrap .form-control {
+            padding-left: 2.3rem;
+        }
+
+        .auth-input-wrap.has-toggle .form-control {
+            padding-right: 2.35rem;
+        }
+
+        .auth-pw-toggle {
+            position: absolute;
+            right: 0.45rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--muted);
+            padding: 0.25rem 0.4rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            line-height: 1;
+            border-radius: 6px;
+        }
+
+        .auth-pw-toggle:hover {
+            color: var(--ink);
+            background: var(--surface-subtle);
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1rem 0 0.8rem;
+            color: #94A3B8;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--line);
         }
 
         .form-label {
@@ -546,10 +644,10 @@
             right: 0;
             z-index: 1030;
             min-height: 36px;
-            border-top: 1px solid #CBD5E1;
-            background: #E8EEF6;
+            border-top: 1px solid #1E40AF;
+            background: #1D4ED8;
             padding: 0.45rem 1.5rem;
-            color: #334155;
+            color: rgba(255, 255, 255, 0.9);
             font-size: 0.75rem;
             display: flex;
             align-items: center;
@@ -559,7 +657,7 @@
         }
 
         .footer strong {
-            color: #1D4ED8;
+            color: #FFFFFF;
             font-weight: 700;
         }
 
@@ -749,30 +847,42 @@
 
     <!-- Login Modal -->
     <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Sign in to LearnHub</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
+            <div class="modal-content position-relative">
+                <div class="auth-accent-bar"></div>
+                <button type="button" class="btn-close auth-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="auth-head">
+                    <span class="auth-brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+                    <h5 class="auth-title">Welcome back</h5>
+                    <p class="auth-sub">Sign in to continue to your LearnHub dashboard</p>
                 </div>
                 <div class="modal-body">
                     <form method="POST" action="{{ url_for('login') }}" id="loginForm">
                         <div class="mb-3">
                             <label for="loginUsername" class="form-label">Username</label>
-                            <input type="text" class="form-control" id="loginUsername" name="username" placeholder="Enter your username" required autocomplete="username">
+                            <div class="auth-input-wrap">
+                                <i class="bi bi-person auth-input-icon"></i>
+                                <input type="text" class="form-control" id="loginUsername" name="username" placeholder="Enter your username" required autocomplete="username">
+                            </div>
                         </div>
                         <div class="mb-3">
                             <label for="loginPassword" class="form-label">Password</label>
-                            <input type="password" class="form-control" id="loginPassword" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                            <div class="auth-input-wrap has-toggle">
+                                <i class="bi bi-lock auth-input-icon"></i>
+                                <input type="password" class="form-control" id="loginPassword" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                                <button type="button" class="auth-pw-toggle" data-toggle-pw="loginPassword" aria-label="Show or hide password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100 py-2">Sign in</button>
-                    </form>
-                    <p class="text-center text-muted small mt-3 mb-0">
-                        Don't have an account?
-                        <button type="button" class="btn btn-link p-0 align-baseline fw-semibold text-decoration-none" style="color: var(--accent);" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#registerModal">
-                            Create one
+                        <button type="submit" class="btn btn-primary w-100 py-2 mt-1">
+                            Sign in <i class="bi bi-arrow-right ms-1"></i>
                         </button>
-                    </p>
+                    </form>
+                    <div class="auth-divider">New to LearnHub?</div>
+                    <button type="button" class="btn btn-outline-secondary w-100 py-2" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#registerModal">
+                        Create free account
+                    </button>
                 </div>
             </div>
         </div>
@@ -780,29 +890,41 @@
 
     <!-- Register Modal -->
     <div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Create your account</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+            <div class="modal-content position-relative">
+                <div class="auth-accent-bar"></div>
+                <button type="button" class="btn-close auth-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="auth-head">
+                    <span class="auth-brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+                    <h5 class="auth-title">Create your account</h5>
+                    <p class="auth-sub">Start learning or teaching on LearnHub</p>
                 </div>
                 <div class="modal-body">
                     <form method="POST" action="{{ url_for('register') }}" id="registerForm">
-                        <div class="mb-3">
+                        <div class="mb-2">
                             <label for="registerFullName" class="form-label">Full name</label>
-                            <input type="text" class="form-control" id="registerFullName" name="full_name" placeholder="Jane Doe" required>
+                            <div class="auth-input-wrap">
+                                <i class="bi bi-person-badge auth-input-icon"></i>
+                                <input type="text" class="form-control" id="registerFullName" name="full_name" placeholder="Jane Doe" required>
+                            </div>
                         </div>
-                        <div class="row g-3 mb-3">
+                        <div class="row g-2 mb-2">
                             <div class="col-sm-6">
                                 <label for="registerUsername" class="form-label">Username</label>
-                                <input type="text" class="form-control" id="registerUsername" name="username" placeholder="janedoe" required>
+                                <div class="auth-input-wrap">
+                                    <i class="bi bi-at auth-input-icon"></i>
+                                    <input type="text" class="form-control" id="registerUsername" name="username" placeholder="janedoe" required>
+                                </div>
                             </div>
                             <div class="col-sm-6">
                                 <label for="registerEmail" class="form-label">Email</label>
-                                <input type="email" class="form-control" id="registerEmail" name="email" placeholder="jane@example.com" required>
+                                <div class="auth-input-wrap">
+                                    <i class="bi bi-envelope auth-input-icon"></i>
+                                    <input type="email" class="form-control" id="registerEmail" name="email" placeholder="jane@example.com" required>
+                                </div>
                             </div>
                         </div>
-                        <div class="mb-3">
+                        <div class="mb-2">
                             <label class="form-label">Role</label>
                             <div class="role-toggle">
                                 <div>
@@ -815,14 +937,26 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="row g-3 mb-3">
+                        <div class="row g-2 mb-3">
                             <div class="col-sm-6">
                                 <label for="registerPassword" class="form-label">Password</label>
-                                <input type="password" class="form-control" id="registerPassword" name="password" placeholder="Min. 6 characters" minlength="6" required>
+                                <div class="auth-input-wrap has-toggle">
+                                    <i class="bi bi-lock auth-input-icon"></i>
+                                    <input type="password" class="form-control" id="registerPassword" name="password" placeholder="Min. 6 chars" minlength="6" required>
+                                    <button type="button" class="auth-pw-toggle" data-toggle-pw="registerPassword" aria-label="Show or hide password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
                             </div>
                             <div class="col-sm-6">
-                                <label for="registerConfirmPassword" class="form-label">Confirm password</label>
-                                <input type="password" class="form-control" id="registerConfirmPassword" name="confirm_password" placeholder="Repeat password" minlength="6" required>
+                                <label for="registerConfirmPassword" class="form-label">Confirm</label>
+                                <div class="auth-input-wrap has-toggle">
+                                    <i class="bi bi-shield-check auth-input-icon"></i>
+                                    <input type="password" class="form-control" id="registerConfirmPassword" name="confirm_password" placeholder="Repeat" minlength="6" required>
+                                    <button type="button" class="auth-pw-toggle" data-toggle-pw="registerConfirmPassword" aria-label="Show or hide password">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <button type="submit" class="btn btn-primary w-100 py-2">Create account</button>
@@ -878,6 +1012,17 @@
                     }
                 } catch (err) {}
             });
+            document.querySelectorAll('[data-toggle-pw]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var input = document.getElementById(btn.getAttribute('data-toggle-pw'));
+                    if (!input) return;
+                    var isPw = input.type === 'password';
+                    input.type = isPw ? 'text' : 'password';
+                    var icon = btn.querySelector('i');
+                    if (icon) icon.className = isPw ? 'bi bi-eye-slash' : 'bi bi-eye';
+                });
+            });
+
             document.querySelectorAll('.flash-stack .flash-alert').forEach(function (el) {
                 setTimeout(function () {
                     el.style.opacity = '0';
