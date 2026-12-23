@@ -39,11 +39,20 @@
                 <div class="course-card-horizontal-body">
                     <div class="course-card-meta-top">
                         <span class="course-card-horizontal-category">{{ course.category or 'General' }}</span>
-                        {% if course.id in enrolled_course_ids %}
-                            <span style="font-size: 0.72rem; font-weight: 700; color: var(--success);">Enrolled</span>
-                        {% elif course.instructor_id|int == session.user_id|int %}
-                            <span style="font-size: 0.72rem; font-weight: 700; color: var(--accent);">Teaching</span>
-                        {% endif %}
+                        <div class="d-inline-flex align-items-center gap-2">
+                            {% if course.id in enrolled_course_ids %}
+                                <span style="font-size: 0.72rem; font-weight: 700; color: var(--success);">Enrolled</span>
+                            {% elif course.instructor_id|int == session.user_id|int %}
+                                <span style="font-size: 0.72rem; font-weight: 700; color: var(--accent);">Teaching</span>
+                            {% endif %}
+                            {% if session.role == 'student' %}
+                                <form method="POST" action="{{ url_for('toggle_bookmark', course_id=course.id) }}" style="margin: 0; line-height: 1;">
+                                    <button type="submit" class="btn btn-link p-0 border-0" style="font-size: 0.9rem; line-height: 1; color: {% if course.id in bookmarked_course_ids %}var(--accent){% else %}var(--muted){% endif %};" title="{% if course.id in bookmarked_course_ids %}Remove from saved{% else %}Save course{% endif %}" aria-label="{% if course.id in bookmarked_course_ids %}Remove from saved{% else %}Save course{% endif %}">
+                                        <i class="bi bi-bookmark{% if course.id in bookmarked_course_ids %}-fill{% endif %}"></i>
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
                     </div>
 
                     <h3 class="course-card-horizontal-title">{{ course.title }}</h3>
@@ -154,6 +163,14 @@
                                 {% endif %}
                             </div>
                             <div class="modal-footer">
+                                {% if session.role == 'student' %}
+                                    <form method="POST" action="{{ url_for('toggle_bookmark', course_id=course.id) }}" style="margin: 0;" class="me-auto">
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm px-3">
+                                            <i class="bi bi-bookmark{% if course.id in bookmarked_course_ids %}-fill text-primary{% endif %} me-1"></i>
+                                            {% if course.id in bookmarked_course_ids %}Saved{% else %}Save{% endif %}
+                                        </button>
+                                    </form>
+                                {% endif %}
                                 <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Close</button>
                                 {% if session.role == 'student' %}
                                     <form method="POST" action="{{ url_for('enroll', course_id=course.id) }}" style="display: inline;">
@@ -242,6 +259,14 @@
                                 {% endif %}
                             </div>
                             <div class="modal-footer">
+                                {% if session.role == 'student' %}
+                                    <form method="POST" action="{{ url_for('toggle_bookmark', course_id=course.id) }}" style="margin: 0;" class="me-auto">
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm px-3">
+                                            <i class="bi bi-bookmark{% if course.id in bookmarked_course_ids %}-fill text-primary{% endif %} me-1"></i>
+                                            {% if course.id in bookmarked_course_ids %}Saved{% else %}Save{% endif %}
+                                        </button>
+                                    </form>
+                                {% endif %}
                                 <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Close</button>
                                 <a href="{{ url_for('view_course', course_id=course.id) }}" class="btn btn-primary btn-sm px-3">
                                     <i class="bi bi-play-fill me-1"></i> Continue learning

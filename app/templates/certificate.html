@@ -36,9 +36,9 @@
         flex-shrink: 0;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 0.65rem;
-        margin-bottom: 0.6rem;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        margin-bottom: 0.45rem;
         flex-wrap: wrap;
     }
 
@@ -58,7 +58,7 @@
 
     .cert-sheet {
         height: 100%;
-        max-height: calc(100vh - var(--topbar-h) - 102px);
+        max-height: calc(100vh - var(--topbar-h) - 88px);
         aspect-ratio: 1.414 / 1;
         max-width: 100%;
         background: #FFFFFF;
@@ -360,20 +360,15 @@
 
 {% block content %}
 <div class="cert-toolbar">
-    <a href="{{ url_for('view_course', course_id=course.id) }}" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-arrow-left me-1"></i> Back to course
+    <a href="{{ url_for('verify_certificate', cert_id=certificate_id) }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-patch-check me-1"></i> Verify
     </a>
-    <div class="cert-toolbar-actions">
-        <a href="{{ url_for('verify_certificate', cert_id=certificate_id) }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-patch-check me-1"></i> Verify
-        </a>
-        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
-            <i class="bi bi-printer me-1"></i> Print
-        </button>
-        <a href="{{ url_for('download_certificate', course_id=course.id) }}" class="btn btn-primary btn-sm">
-            <i class="bi bi-download me-1"></i> Download PDF
-        </a>
-    </div>
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+        <i class="bi bi-printer me-1"></i> Print
+    </button>
+    <a href="{{ url_for('download_certificate', course_id=course.id) }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-download me-1"></i> Download PDF
+    </a>
 </div>
 
 <div class="cert-stage">
@@ -431,11 +426,11 @@
                     </div>
                     <div class="cert-id-bar">
                         CERTIFICATE ID: {{ certificate_id }} &middot;
-                        <a href="{{ url_for('verify_certificate', cert_id=certificate_id) }}" target="_blank" rel="noopener">Verify online</a>
+                        <a href="{{ url_for('verify_certificate', cert_id=certificate_id) }}">Verify online</a>
                     </div>
                 </div>
 
-                <a href="{{ url_for('verify_certificate', cert_id=certificate_id) }}" target="_blank" rel="noopener" class="cert-qr-box" title="Scan or click to verify this certificate">
+                <a href="{{ url_for('verify_certificate', cert_id=certificate_id) }}" class="cert-qr-box" title="Scan or click to verify this certificate">
                     <img src="{{ url_for('certificate_qr', cert_id=certificate_id) }}" alt="QR code to verify {{ certificate_id }}">
                     <span class="cert-qr-label">Scan to verify</span>
                 </a>

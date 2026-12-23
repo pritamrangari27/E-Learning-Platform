@@ -341,7 +341,7 @@
         <footer class="lp-footer">
             <div>
                 {% if prev_lesson %}
-                    <a href="{{ url_for('view_lesson', lesson_id=prev_lesson.id) }}" class="btn btn-outline-secondary btn-sm">
+                    <a href="{{ url_for('view_lesson', lesson_id=prev_lesson.id) }}" data-lesson-nav="prev" class="btn btn-outline-secondary btn-sm">
                         <i class="bi bi-chevron-left me-1"></i> Previous
                     </a>
                 {% else %}
@@ -355,7 +355,7 @@
 
             <div>
                 {% if next_lesson %}
-                    <a href="{{ url_for('view_lesson', lesson_id=next_lesson.id) }}" class="btn btn-primary btn-sm">
+                    <a href="{{ url_for('view_lesson', lesson_id=next_lesson.id) }}" data-lesson-nav="next" class="btn btn-primary btn-sm">
                         Next lesson <i class="bi bi-chevron-right ms-1"></i>
                     </a>
                 {% else %}

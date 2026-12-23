@@ -78,6 +78,7 @@ class Enrollment(db.Model):
     student_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
     course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), nullable=False, index=True)
     enrolled_at = db.Column(db.DateTime, default=datetime.utcnow)
+    last_accessed_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=True)
     progress = db.Column(db.Float, default=0.0)  # Percentage 0-100
     is_completed = db.Column(db.Boolean, default=False)
     completed_at = db.Column(db.DateTime, nullable=True)
@@ -201,3 +202,21 @@ class CourseBookmark(db.Model):
     
     def __repr__(self):
         return f'<CourseBookmark User:{self.user_id} Course:{self.course_id}>'
+
+
+class KanbanItem(db.Model):
+    """
+    User's custom column placement for a course on the personal Kanban board
+    """
+    __tablename__ = 'kanban_items'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), nullable=False, index=True)
+    column_name = db.Column(db.String(20), nullable=False, default='to_learn')  # 'to_learn', 'studying', 'completed'
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    __table_args__ = (db.UniqueConstraint('user_id', 'course_id', name='unique_kanban_item'),)
+    
+    def __repr__(self):
+        return f'<KanbanItem User:{self.user_id} Course:{self.course_id} Col:{self.column_name}>'

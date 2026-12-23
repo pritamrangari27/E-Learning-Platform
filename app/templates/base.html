@@ -468,6 +468,7 @@
         .notif-icon.announcement { background: #FFF7ED; color: #C2410C; }
         .notif-icon.lesson       { background: var(--accent-soft); color: var(--accent); }
         .notif-icon.certificate  { background: var(--success-soft); color: var(--success); }
+        .notif-icon.nudge        { background: #F5F3FF; color: #6D28D9; }
         .notif-icon.info         { background: #F1F5F9; color: var(--ink-secondary); }
 
         .notif-title {
@@ -1517,7 +1518,7 @@
 
                     {% if session.role == 'student' %}
                         <div class="sidebar-section-label mt-3">Learning</div>
-                        <a class="sidebar-link {% if request.endpoint == 'my_certificates' %}active{% endif %}" href="{{ url_for('my_certificates') }}">
+                        <a class="sidebar-link {% if request.endpoint in ['my_certificates', 'course_certificate', 'verify_certificate', 'verify_lookup'] %}active{% endif %}" href="{{ url_for('my_certificates') }}">
                             <i class="bi bi-award"></i>
                             <span>My certificates</span>
                         </a>
@@ -1528,6 +1529,10 @@
                         <a class="sidebar-link {% if request.endpoint == 'saved_courses' %}active{% endif %}" href="{{ url_for('saved_courses') }}">
                             <i class="bi bi-bookmark"></i>
                             <span>Saved</span>
+                        </a>
+                        <a class="sidebar-link {% if request.endpoint == 'study_board' %}active{% endif %}" href="{{ url_for('study_board') }}">
+                            <i class="bi bi-kanban"></i>
+                            <span>Study board</span>
                         </a>
                         <a class="sidebar-link {% if request.endpoint == 'announcements_page' %}active{% endif %}" href="{{ url_for('announcements_page') }}">
                             <i class="bi bi-megaphone"></i>
@@ -1552,6 +1557,17 @@
                             <span>Completion rates</span>
                         </a>
                     {% endif %}
+
+                    <div class="sidebar-section-label mt-3">General</div>
+                    <a class="sidebar-link {% if request.endpoint == 'whats_new' %}active{% endif %}" href="{{ url_for('whats_new') }}">
+                        <i class="bi bi-stars"></i>
+                        <span>What's new</span>
+                    </a>
+                    <button type="button" class="sidebar-link w-100 border-0 bg-transparent text-start" data-bs-toggle="modal" data-bs-target="#shortcutsModal">
+                        <i class="bi bi-keyboard"></i>
+                        <span class="flex-grow-1">Shortcuts</span>
+                        <kbd style="font-size: 0.64rem; padding: 1px 5px; border-radius: 4px; background: var(--surface-subtle); border: 1px solid var(--line); color: var(--muted);">?</kbd>
+                    </button>
                 {% else %}
                     <a class="sidebar-link" href="{{ url_for('login') }}">
                         <i class="bi bi-box-arrow-in-right"></i>
@@ -1633,6 +1649,8 @@
                                                         <i class="bi bi-award"></i>
                                                     {% elif n.notif_type == 'lesson' %}
                                                         <i class="bi bi-journal-plus"></i>
+                                                    {% elif n.notif_type == 'nudge' %}
+                                                        <i class="bi bi-clock-history"></i>
                                                     {% else %}
                                                         <i class="bi bi-info-circle"></i>
                                                     {% endif %}
@@ -1663,10 +1681,21 @@
             </header>
 
             <main class="main-container">
-                <!-- Flash Messages -->
+                <!-- Flash Messages & Global Undo Toast -->
                 {% with messages = get_flashed_messages(with_categories=true) %}
-                    {% if messages %}
+                    {% if messages or pending_undo %}
                         <div class="flash-stack" role="status" aria-live="polite">
+                            {% if pending_undo %}
+                                <div class="flash-alert flash-info undo-toast" data-undo-timeout="5000">
+                                    <span>{{ pending_undo.label }}</span>
+                                    <div class="d-inline-flex align-items-center gap-2 flex-shrink-0">
+                                        <form method="POST" action="{{ url_for('undo_last_action') }}" style="margin: 0;">
+                                            <button type="submit" class="btn btn-primary btn-sm py-0 px-2" style="font-size: 0.72rem; height: 24px;">Undo</button>
+                                        </form>
+                                        <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Dismiss"></button>
+                                    </div>
+                                </div>
+                            {% endif %}
                             {% for category, message in messages %}
                                 <div class="flash-alert flash-{{ category if category in ['success', 'danger', 'warning', 'info'] else 'info' }} alert-dismissible fade show">
                                     <span>{{ message }}</span>
@@ -1694,6 +1723,70 @@
             </footer>
         </div>
     </div>
+
+    {% if session.user_id %}
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal fade" id="shortcutsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-keyboard text-primary"></i> Keyboard shortcuts</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" style="padding: 0.9rem 1.25rem;">
+                    <div class="d-flex align-items-center justify-content-between py-2 border-bottom" style="font-size: 0.82rem;">
+                        <span>Quick jump palette</span>
+                        <span><kbd class="bg-light text-dark border">Ctrl</kbd> + <kbd class="bg-light text-dark border">K</kbd></span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between py-2 border-bottom" style="font-size: 0.82rem;">
+                        <span>Open shortcuts help</span>
+                        <kbd class="bg-light text-dark border">?</kbd>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between py-2 border-bottom" style="font-size: 0.82rem;">
+                        <span>Previous / next lesson</span>
+                        <span><kbd class="bg-light text-dark border">&larr;</kbd> / <kbd class="bg-light text-dark border">&rarr;</kbd></span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between py-2" style="font-size: 0.82rem;">
+                        <span>Close modal or sidebar</span>
+                        <kbd class="bg-light text-dark border">Esc</kbd>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ctrl+K Quick Jump Modal -->
+    <div class="modal fade" id="quickJumpModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 460px;">
+            <div class="modal-content">
+                <div class="p-2 border-bottom">
+                    <div class="search-field" style="max-width: none;">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="qjInput" placeholder="Jump to a page..." autocomplete="off">
+                    </div>
+                </div>
+                <div id="qjList" style="max-height: 280px; overflow-y: auto; padding: 0.35rem;">
+                    <a href="{{ url_for('dashboard') }}" class="sidebar-link"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+                    <a href="{{ url_for('view_courses') }}" class="sidebar-link"><i class="bi bi-collection"></i><span>{% if session.role == 'instructor' %}My courses{% else %}Browse courses{% endif %}</span></a>
+                    <a href="{{ url_for('profile') }}" class="sidebar-link"><i class="bi bi-person"></i><span>Profile</span></a>
+                    {% if session.role == 'student' %}
+                        <a href="{{ url_for('my_certificates') }}" class="sidebar-link"><i class="bi bi-award"></i><span>My certificates</span></a>
+                        <a href="{{ url_for('learning_activity') }}" class="sidebar-link"><i class="bi bi-calendar3"></i><span>Activity</span></a>
+                        <a href="{{ url_for('saved_courses') }}" class="sidebar-link"><i class="bi bi-bookmark"></i><span>Saved</span></a>
+                        <a href="{{ url_for('study_board') }}" class="sidebar-link"><i class="bi bi-kanban"></i><span>Study board</span></a>
+                    {% else %}
+                        <a href="{{ url_for('instructor_students') }}" class="sidebar-link"><i class="bi bi-people"></i><span>My students</span></a>
+                        <a href="{{ url_for('course_analytics') }}" class="sidebar-link"><i class="bi bi-bar-chart"></i><span>Analytics</span></a>
+                        <a href="{{ url_for('completion_rates') }}" class="sidebar-link"><i class="bi bi-check2-square"></i><span>Completion rates</span></a>
+                    {% endif %}
+                    <a href="{{ url_for('announcements_page') }}" class="sidebar-link"><i class="bi bi-megaphone"></i><span>Announcements</span></a>
+                    <a href="{{ url_for('whats_new') }}" class="sidebar-link"><i class="bi bi-stars"></i><span>What's new</span></a>
+                    <a href="{{ url_for('verify_lookup') }}" class="sidebar-link"><i class="bi bi-patch-check"></i><span>Verify certificate</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -1758,14 +1851,63 @@
                     } catch (err) {}
                 });
             }
-            // Auto-dismiss floating flash toasts after 3.5s
+            // Auto-dismiss floating flash toasts (5s for Undo toast, 3.5s for normal toasts)
             document.querySelectorAll('.flash-stack .flash-alert').forEach(function (el) {
+                var delay = parseInt(el.getAttribute('data-undo-timeout') || '3500', 10);
                 setTimeout(function () {
                     el.style.opacity = '0';
                     el.style.transform = 'translateX(12px)';
                     setTimeout(function () { el.remove(); }, 260);
-                }, 3500);
+                }, delay);
             });
+
+            // Global keyboard shortcuts (?, Ctrl+K, ArrowLeft/ArrowRight on lessons)
+            document.addEventListener('keydown', function (e) {
+                var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+                var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    var qjEl = document.getElementById('quickJumpModal');
+                    if (qjEl && window.bootstrap) {
+                        e.preventDefault();
+                        var qjModal = bootstrap.Modal.getOrCreateInstance(qjEl);
+                        qjModal.show();
+                        setTimeout(function () {
+                            var inp = document.getElementById('qjInput');
+                            if (inp) { inp.value = ''; inp.focus(); inp.dispatchEvent(new Event('input')); }
+                        }, 150);
+                    }
+                    return;
+                }
+
+                if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+
+                if (e.key === '?') {
+                    var scEl = document.getElementById('shortcutsModal');
+                    if (scEl && window.bootstrap) {
+                        e.preventDefault();
+                        bootstrap.Modal.getOrCreateInstance(scEl).show();
+                    }
+                } else if (e.key === 'ArrowLeft') {
+                    var prevLink = document.querySelector('a[data-lesson-nav="prev"]');
+                    if (prevLink) prevLink.click();
+                } else if (e.key === 'ArrowRight') {
+                    var nextLink = document.querySelector('a[data-lesson-nav="next"]');
+                    if (nextLink) nextLink.click();
+                }
+            });
+
+            var qjInput = document.getElementById('qjInput');
+            var qjList = document.getElementById('qjList');
+            if (qjInput && qjList) {
+                qjInput.addEventListener('input', function () {
+                    var q = qjInput.value.trim().toLowerCase();
+                    qjList.querySelectorAll('a').forEach(function (a) {
+                        a.style.display = (!q || a.textContent.toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+                    });
+                });
+            }
+
             stampFormsAndLinks();
         })();
     </script>

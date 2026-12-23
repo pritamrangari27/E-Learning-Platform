@@ -7,7 +7,7 @@ import os
 import re
 import secrets
 from dotenv import load_dotenv
-from app.models import db, User, Course, Enrollment, Lesson, Notification, Announcement, CourseBookmark, student_lesson_completion
+from app.models import db, User, Course, Enrollment, Lesson, Notification, Announcement, CourseBookmark, KanbanItem, student_lesson_completion
 
 _TAB_ID_RE = re.compile(r'^[a-f0-9]{12}$')
 
@@ -94,6 +94,12 @@ def create_app(config_name='development'):
                 if 'bio' not in user_cols:
                     with db.engine.begin() as conn:
                         conn.execute(text("ALTER TABLE users ADD COLUMN bio TEXT DEFAULT ''"))
+            if inspector.has_table('enrollments'):
+                enr_cols = {col['name'] for col in inspector.get_columns('enrollments')}
+                if 'last_accessed_at' not in enr_cols:
+                    with db.engine.begin() as conn:
+                        conn.execute(text("ALTER TABLE enrollments ADD COLUMN last_accessed_at DATETIME"))
+                        conn.execute(text("UPDATE enrollments SET last_accessed_at = enrolled_at WHERE last_accessed_at IS NULL"))
         except Exception as e:
             print(f"[MIGRATE] Could not ensure bio column: {str(e)}")
         
@@ -493,13 +499,47 @@ def create_app(config_name='development'):
         )
         db.session.add(notif)
     
+    def _ensure_inactivity_nudges(user_id):
+        """Create gentle reminder notifications for incomplete courses idle 5+ days."""
+        now = datetime.utcnow()
+        cutoff = now - timedelta(days=5)
+        enrollments = Enrollment.query.filter_by(student_id=user_id, is_completed=False).all()
+        created = False
+        for enr in enrollments:
+            if (enr.progress or 0) >= 100:
+                continue
+            last_seen = enr.last_accessed_at or enr.enrolled_at
+            if not last_seen or last_seen > cutoff:
+                continue
+            link = f"/course/{enr.course_id}"
+            existing = Notification.query.filter_by(
+                user_id=user_id,
+                notif_type='nudge',
+                link_url=link,
+                is_read=False,
+            ).first()
+            if not existing:
+                days_idle = max(5, (now - last_seen).days)
+                _notify_user(
+                    user_id,
+                    "Pick up where you left off?",
+                    f"{enr.course.title} — {int(enr.progress or 0)}% done, idle {days_idle}d. Resume now.",
+                    notif_type='nudge',
+                    link_url=link,
+                )
+                created = True
+        if created:
+            db.session.commit()
+    
     @app.context_processor
     def inject_topbar_data():
-        """Inject unread notifications and student study streak into all templates."""
+        """Inject unread notifications, student study streak, and undo action into all templates."""
         uid = session.get('user_id')
         if not uid:
-            return {'nav_notifications': [], 'nav_unread_count': 0, 'nav_streak': 0}
+            return {'nav_notifications': [], 'nav_unread_count': 0, 'nav_streak': 0, 'pending_undo': None}
         try:
+            if session.get('role') == 'student':
+                _ensure_inactivity_nudges(uid)
             nav_notifs = (
                 Notification.query
                 .filter_by(user_id=uid)
@@ -511,13 +551,21 @@ def create_app(config_name='development'):
             nav_streak = 0
             if session.get('role') == 'student':
                 nav_streak, _, _ = _compute_student_streak(uid)
+            pending_undo = None
+            raw_undo = session.get('last_undo')
+            if raw_undo and not raw_undo.get('shown'):
+                pending_undo = dict(raw_undo)
+                raw_undo['shown'] = True
+                session['last_undo'] = raw_undo
+                session.modified = True
             return {
                 'nav_notifications': nav_notifs,
                 'nav_unread_count': nav_unread,
                 'nav_streak': nav_streak,
+                'pending_undo': pending_undo,
             }
         except Exception:
-            return {'nav_notifications': [], 'nav_unread_count': 0, 'nav_streak': 0}
+            return {'nav_notifications': [], 'nav_unread_count': 0, 'nav_streak': 0, 'pending_undo': None}
     
     # ==================== Decorators ====================
     
@@ -640,10 +688,18 @@ def create_app(config_name='development'):
             
             # Get list of courses user is already enrolled in
             enrolled_course_ids = [e.course_id for e in user.enrollments]
+            bookmarked_course_ids = [
+                b.course_id for b in CourseBookmark.query.filter_by(user_id=user.id).all()
+            ]
             print(f'[COURSES] User enrolled in {len(enrolled_course_ids)} courses')
             
             print(f'[COURSES] Rendering template...')
-            return render_template('courses.html', courses=courses, enrolled_course_ids=enrolled_course_ids)
+            return render_template(
+                'courses.html',
+                courses=courses,
+                enrolled_course_ids=enrolled_course_ids,
+                bookmarked_course_ids=bookmarked_course_ids,
+            )
         except Exception as e:
             print(f'[COURSES] ERROR: {str(e)}')
             print(f'[COURSES] Type: {type(e).__name__}')
@@ -659,6 +715,15 @@ def create_app(config_name='development'):
             course = Course.query.get_or_404(course_id)
             user = User.query.get(session['user_id'])
             enrollment = Enrollment.query.filter_by(student_id=user.id, course_id=course_id).first()
+            if enrollment and user.role == 'student':
+                enrollment.last_accessed_at = datetime.utcnow()
+                Notification.query.filter_by(
+                    user_id=user.id,
+                    notif_type='nudge',
+                    link_url=f"/course/{course_id}",
+                    is_read=False,
+                ).update({'is_read': True})
+                db.session.commit()
             lessons = Lesson.query.filter_by(course_id=course_id, is_active=True).order_by(Lesson.lesson_number).all()
             is_bookmarked = CourseBookmark.query.filter_by(user_id=user.id, course_id=course_id).first() is not None
             
@@ -739,10 +804,19 @@ def create_app(config_name='development'):
             course_id=course_id
         ).first_or_404()
         
+        course = Course.query.get(course_id)
+        session['last_undo'] = {
+            'type': 'unenroll',
+            'label': f"Unenrolled from {course.title if course else 'course'}.",
+            'course_id': enrollment.course_id,
+            'progress': float(enrollment.progress or 0.0),
+            'is_completed': bool(enrollment.is_completed),
+            'enrolled_at': enrollment.enrolled_at.isoformat() if enrollment.enrolled_at else None,
+            'completed_at': enrollment.completed_at.isoformat() if enrollment.completed_at else None,
+        }
         db.session.delete(enrollment)
         db.session.commit()
         
-        flash('You have been unenrolled from the course', 'success')
         return redirect(url_for('dashboard'))
     
     # ==================== Lesson Routes ====================
@@ -818,6 +892,13 @@ def create_app(config_name='development'):
         
         # Mark lesson as completed if user is a student (not instructor)
         if enrollment and not is_instructor:
+            enrollment.last_accessed_at = datetime.utcnow()
+            Notification.query.filter_by(
+                user_id=user.id,
+                notif_type='nudge',
+                link_url=f"/course/{course.id}",
+                is_read=False,
+            ).update({'is_read': True})
             was_completed = bool(enrollment.is_completed or (enrollment.progress or 0) >= 100)
             # Check if lesson already completed by checking if it's in user's completed_lessons
             if lesson not in user.completed_lessons:
@@ -1199,8 +1280,17 @@ def create_app(config_name='development'):
             flash('Announcement title and message are required.', 'danger')
             return redirect(request.referrer or url_for('announcements_page'))
         
+        old_title = f"Announcement: {ann.title}"
         ann.title = title[:160]
         ann.message = message
+        Notification.query.filter_by(
+            notif_type='announcement',
+            title=old_title,
+            link_url=f"/course/{ann.course_id}",
+        ).update({
+            'title': f"Announcement: {ann.title}"[:160],
+            'message': f"{ann.course.title} — {ann.message[:120]}",
+        })
         db.session.commit()
         flash('Announcement updated.', 'success')
         return redirect(request.referrer or url_for('announcements_page'))
@@ -1214,9 +1304,20 @@ def create_app(config_name='development'):
             flash('You can only delete your own announcements.', 'danger')
             return redirect(url_for('announcements_page'))
         
+        session['last_undo'] = {
+            'type': 'delete_announcement',
+            'label': f"Deleted announcement \"{ann.title}\".",
+            'course_id': ann.course_id,
+            'title': ann.title,
+            'message': ann.message,
+        }
+        Notification.query.filter_by(
+            notif_type='announcement',
+            title=f"Announcement: {ann.title}"[:160],
+            link_url=f"/course/{ann.course_id}",
+        ).delete()
         db.session.delete(ann)
         db.session.commit()
-        flash('Announcement deleted.', 'info')
         return redirect(request.referrer or url_for('announcements_page'))
     
     # ==================== Sidebar Feature Routes ====================
@@ -1333,9 +1434,13 @@ def create_app(config_name='development'):
         course = Course.query.get_or_404(course_id)
         existing = CourseBookmark.query.filter_by(user_id=session['user_id'], course_id=course.id).first()
         if existing:
+            session['last_undo'] = {
+                'type': 'unbookmark',
+                'label': f"Removed {course.title} from Saved.",
+                'course_id': course.id,
+            }
             db.session.delete(existing)
             db.session.commit()
-            flash(f'Removed {course.title} from Saved.', 'info')
         else:
             db.session.add(CourseBookmark(user_id=session['user_id'], course_id=course.id))
             db.session.commit()
@@ -1523,6 +1628,154 @@ def create_app(config_name='development'):
             total_completed=total_completed,
             overall_rate=overall_rate,
         )
+    
+    @app.route('/whats-new')
+    @login_required
+    def whats_new():
+        """Shared live changelog feed of recent courses, lessons, and announcements."""
+        user = User.query.get_or_404(session['user_id'])
+        events = []
+        
+        recent_courses = Course.query.filter_by(is_active=True).order_by(Course.created_at.desc()).limit(8).all()
+        for c in recent_courses:
+            events.append({
+                'kind': 'course',
+                'title': f"New course: {c.title}",
+                'detail': f"{c.category or 'General'} · by {c.instructor.full_name}",
+                'timestamp': c.created_at,
+                'url': url_for('view_course', course_id=c.id),
+            })
+        
+        recent_lessons = Lesson.query.filter_by(is_active=True).order_by(Lesson.created_at.desc()).limit(10).all()
+        for l in recent_lessons:
+            events.append({
+                'kind': 'lesson',
+                'title': f"Lesson {l.lesson_number}: {l.title}",
+                'detail': f"Added to {l.course.title}",
+                'timestamp': l.created_at,
+                'url': url_for('view_course', course_id=l.course_id),
+            })
+        
+        if user.role == 'instructor':
+            my_cids = [c.id for c in Course.query.filter_by(instructor_id=user.id).all()]
+            anns = Announcement.query.filter(Announcement.course_id.in_(my_cids)).order_by(Announcement.created_at.desc()).limit(8).all() if my_cids else []
+        else:
+            enr_cids = [e.course_id for e in user.enrollments]
+            anns = Announcement.query.filter(Announcement.course_id.in_(enr_cids)).order_by(Announcement.created_at.desc()).limit(8).all() if enr_cids else []
+        
+        for a in anns:
+            events.append({
+                'kind': 'announcement',
+                'title': a.title,
+                'detail': f"{a.course.title} · {a.message[:110]}",
+                'timestamp': a.created_at,
+                'url': url_for('announcements_page'),
+            })
+        
+        events.sort(key=lambda x: x['timestamp'] or datetime.min, reverse=True)
+        return render_template('whats_new.html', user=user, events=events[:24])
+    
+    @app.route('/undo', methods=['POST'])
+    @login_required
+    def undo_last_action():
+        """Reverse the user's most recent reversible action (unbookmark, unenroll, delete announcement)."""
+        payload = session.pop('last_undo', None)
+        if not payload:
+            flash('Nothing to undo.', 'info')
+            return redirect(request.referrer or url_for('dashboard'))
+        
+        kind = payload.get('type')
+        uid = session['user_id']
+        
+        if kind == 'unbookmark':
+            cid = payload.get('course_id')
+            if cid and not CourseBookmark.query.filter_by(user_id=uid, course_id=cid).first():
+                db.session.add(CourseBookmark(user_id=uid, course_id=cid))
+                db.session.commit()
+                flash('Bookmark restored.', 'success')
+        elif kind == 'unenroll':
+            cid = payload.get('course_id')
+            if cid and not Enrollment.query.filter_by(student_id=uid, course_id=cid).first():
+                enr = Enrollment(
+                    student_id=uid,
+                    course_id=cid,
+                    progress=payload.get('progress', 0.0),
+                    is_completed=payload.get('is_completed', False),
+                )
+                if payload.get('enrolled_at'):
+                    enr.enrolled_at = datetime.fromisoformat(payload['enrolled_at'])
+                if payload.get('completed_at'):
+                    enr.completed_at = datetime.fromisoformat(payload['completed_at'])
+                db.session.add(enr)
+                db.session.commit()
+                flash('Enrollment restored.', 'success')
+        elif kind == 'delete_announcement':
+            cid = payload.get('course_id')
+            course = Course.query.get(cid)
+            if course and course.instructor_id == uid:
+                db.session.add(Announcement(
+                    course_id=cid,
+                    instructor_id=uid,
+                    title=payload.get('title', 'Announcement')[:160],
+                    message=payload.get('message', ''),
+                ))
+                db.session.commit()
+                flash('Announcement restored.', 'success')
+        
+        return redirect(request.referrer or url_for('dashboard'))
+    
+    @app.route('/board')
+    @login_required
+    def study_board():
+        """Drag-and-drop personal Kanban board for enrolled and saved courses."""
+        user = User.query.get_or_404(session['user_id'])
+        enrollments = {e.course_id: e for e in user.enrollments}
+        bookmarks = {b.course_id: b for b in CourseBookmark.query.filter_by(user_id=user.id).all()}
+        saved_cols = {k.course_id: k.column_name for k in KanbanItem.query.filter_by(user_id=user.id).all()}
+        
+        course_ids = list(dict.fromkeys(list(enrollments.keys()) + list(bookmarks.keys())))
+        courses = Course.query.filter(Course.id.in_(course_ids)).all() if course_ids else []
+        
+        columns = {'to_learn': [], 'studying': [], 'completed': []}
+        for c in courses:
+            enr = enrollments.get(c.id)
+            if c.id in saved_cols and saved_cols[c.id] in columns:
+                col = saved_cols[c.id]
+            elif enr and (enr.is_completed or (enr.progress or 0) >= 100):
+                col = 'completed'
+            elif enr and (enr.progress or 0) > 0:
+                col = 'studying'
+            else:
+                col = 'to_learn'
+            columns[col].append({
+                'course': c,
+                'enrollment': enr,
+                'progress': int(enr.progress or 0) if enr else 0,
+                'is_enrolled': enr is not None,
+                'is_bookmarked': c.id in bookmarks,
+            })
+        
+        return render_template('board.html', user=user, columns=columns)
+    
+    @app.route('/board/move', methods=['POST'])
+    @login_required
+    def move_board_card():
+        """Persist a Kanban card drag-and-drop column change."""
+        from flask import jsonify
+        data = request.get_json(silent=True) or {}
+        course_id = data.get('course_id')
+        column_name = data.get('column')
+        if not course_id or column_name not in ('to_learn', 'studying', 'completed'):
+            return jsonify({'ok': False, 'error': 'Invalid payload'}), 400
+        
+        item = KanbanItem.query.filter_by(user_id=session['user_id'], course_id=int(course_id)).first()
+        if item:
+            item.column_name = column_name
+        else:
+            item = KanbanItem(user_id=session['user_id'], course_id=int(course_id), column_name=column_name)
+            db.session.add(item)
+        db.session.commit()
+        return jsonify({'ok': True, 'course_id': int(course_id), 'column': column_name})
     
     # ==================== Profile Routes ====================
     

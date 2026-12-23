@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+
+{% block title %}Study Board - LearnHub{% endblock %}
+
+{% block breadcrumb %}
+    <div style="line-height: 1.2;">
+        <div style="font-size: 0.9rem; font-weight: 700; color: var(--ink);">Study board</div>
+        <div style="font-size: 0.72rem; color: var(--muted); font-weight: 400;">Drag enrolled and saved courses across columns to plan your week.</div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .kb-board {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.9rem;
+        align-items: start;
+    }
+
+    .kb-col {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xs);
+        display: flex;
+        flex-direction: column;
+        min-height: 360px;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .kb-col.drag-over {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+    }
+
+    .kb-col-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.7rem 0.9rem;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface-subtle);
+        border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+
+    .kb-col-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    .kb-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .kb-dot.to_learn  { background: var(--muted); }
+    .kb-dot.studying  { background: var(--accent); }
+    .kb-dot.completed { background: var(--success); }
+
+    .kb-count {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--muted);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.08rem 0.48rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .kb-list {
+        flex: 1;
+        padding: 0.65rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        min-height: 120px;
+    }
+
+    .kb-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        padding: 0.7rem 0.8rem;
+        box-shadow: var(--shadow-xs);
+        cursor: grab;
+        transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    }
+
+    .kb-card:active {
+        cursor: grabbing;
+    }
+
+    .kb-card.dragging {
+        opacity: 0.45;
+        transform: scale(0.98);
+    }
+
+    .kb-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .kb-tag {
+        font-size: 0.62rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--accent);
+        background: var(--accent-soft);
+        padding: 0.12rem 0.45rem;
+        border-radius: 4px;
+    }
+
+    .kb-saved-flag {
+        font-size: 0.72rem;
+        color: var(--muted);
+    }
+
+    .kb-card-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink);
+        text-decoration: none;
+        display: block;
+        line-height: 1.3;
+        margin-bottom: 0.25rem;
+    }
+
+    .kb-card-title:hover {
+        color: var(--accent);
+    }
+
+    .kb-card-meta {
+        font-size: 0.7rem;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+    }
+
+    .kb-empty {
+        text-align: center;
+        color: #94A3B8;
+        font-size: 0.74rem;
+        padding: 1.5rem 0.5rem;
+        border: 1px dashed var(--line);
+        border-radius: var(--radius-sm);
+        pointer-events: none;
+    }
+
+    .kb-save-status {
+        position: fixed;
+        bottom: 48px;
+        right: 20px;
+        z-index: 1070;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 0.72rem;
+        font-weight: 600;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .kb-save-status.show {
+        opacity: 1;
+    }
+
+    @media (max-width: 900px) {
+        .kb-board { grid-template-columns: 1fr; }
+        .kb-col { min-height: 180px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set col_meta = [
+    ('to_learn', 'To Learn'),
+    ('studying', 'Studying'),
+    ('completed', 'Completed'),
+] %}
+
+{% if not (columns.to_learn or columns.studying or columns.completed) %}
+    <div class="empty-state">
+        <div class="empty-state-body">
+            <span class="empty-state-icon"><i class="bi bi-kanban"></i></span>
+            <div>
+                <h3 class="empty-state-title">Your study board is empty</h3>
+                <p class="empty-state-text">Enroll in or bookmark courses from Browse courses to organize them here.</p>
+            </div>
+        </div>
+        <a href="{{ url_for('view_courses') }}" class="btn btn-primary btn-sm px-3">
+            Browse courses <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+{% else %}
+    <div class="kb-board" id="kanbanBoard">
+        {% for col_key, col_label in col_meta %}
+            <section class="kb-col" data-column="{{ col_key }}" aria-label="{{ col_label }} column">
+                <header class="kb-col-header">
+                    <span class="kb-col-title">
+                        <span class="kb-dot {{ col_key }}"></span>
+                        {{ col_label }}
+                    </span>
+                    <span class="kb-count" data-count="{{ col_key }}">{{ columns[col_key]|length }}</span>
+                </header>
+                <div class="kb-list" data-list="{{ col_key }}">
+                    {% for item in columns[col_key] %}
+                        <article class="kb-card" draggable="true" data-course-id="{{ item.course.id }}">
+                            <div class="kb-card-top">
+                                <span class="kb-tag">{{ item.course.category or 'General' }}</span>
+                                {% if item.is_enrolled %}
+                                    <span style="font-size: 0.68rem; font-weight: 700; color: var(--success); font-variant-numeric: tabular-nums;">{{ item.progress }}%</span>
+                                {% elif item.is_bookmarked %}
+                                    <span class="kb-saved-flag" title="Saved"><i class="bi bi-bookmark-fill text-primary"></i></span>
+                                {% endif %}
+                            </div>
+                            <a href="{{ url_for('view_course', course_id=item.course.id) }}" class="kb-card-title">{{ item.course.title }}</a>
+                            {% if item.is_enrolled %}
+                                <div class="course-card-horizontal-progress mb-2" style="height: 5px;">
+                                    <div class="course-card-horizontal-progress-bar" style="width: {{ item.progress }}%;"></div>
+                                </div>
+                            {% endif %}
+                            <div class="kb-card-meta">
+                                <span>{{ item.course.instructor.full_name }}</span>
+                                <span>{{ item.course.lessons|length }} lessons</span>
+                            </div>
+                        </article>
+                    {% endfor %}
+                    <div class="kb-empty" style="display: {% if columns[col_key] %}none{% else %}block{% endif %};">Drop a course here</div>
+                </div>
+            </section>
+        {% endfor %}
+    </div>
+    <div class="kb-save-status" id="kbStatus">Saved</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var board = document.getElementById('kanbanBoard');
+        if (!board) return;
+        var statusEl = document.getElementById('kbStatus');
+        var dragged = null;
+
+        function updateCountsAndEmpties() {
+            board.querySelectorAll('.kb-col').forEach(function (col) {
+                var key = col.getAttribute('data-column');
+                var list = col.querySelector('.kb-list');
+                var cards = list.querySelectorAll('.kb-card');
+                var badge = col.querySelector('[data-count="' + key + '"]');
+                if (badge) badge.textContent = cards.length;
+                var empty = list.querySelector('.kb-empty');
+                if (empty) empty.style.display = cards.length === 0 ? 'block' : 'none';
+            });
+        }
+
+        function flashSaved(msg) {
+            if (!statusEl) return;
+            statusEl.textContent = msg;
+            statusEl.classList.add('show');
+            clearTimeout(flashSaved._t);
+            flashSaved._t = setTimeout(function () { statusEl.classList.remove('show'); }, 1400);
+        }
+
+        board.querySelectorAll('.kb-card').forEach(function (card) {
+            card.addEventListener('dragstart', function (e) {
+                dragged = card;
+                card.classList.add('dragging');
+                if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', card.getAttribute('data-course-id'));
+                }
+            });
+            card.addEventListener('dragend', function () {
+                card.classList.remove('dragging');
+                board.querySelectorAll('.kb-col').forEach(function (c) { c.classList.remove('drag-over'); });
+                dragged = null;
+            });
+        });
+
+        var tabId = sessionStorage.getItem('lh_tab_id') || '';
+        var moveUrl = "{{ url_for('move_board_card') }}" + (tabId && "{{ url_for('move_board_card') }}".indexOf('_tab=') === -1 ? '?_tab=' + encodeURIComponent(tabId) : '');
+
+        board.querySelectorAll('.kb-col').forEach(function (col) {
+            col.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                col.classList.add('drag-over');
+            });
+            col.addEventListener('dragleave', function (e) {
+                if (!col.contains(e.relatedTarget)) {
+                    col.classList.remove('drag-over');
+                }
+            });
+            col.addEventListener('drop', function (e) {
+                e.preventDefault();
+                col.classList.remove('drag-over');
+                if (!dragged) return;
+                var list = col.querySelector('.kb-list');
+                var empty = list.querySelector('.kb-empty');
+                list.insertBefore(dragged, empty);
+                updateCountsAndEmpties();
+
+                var courseId = dragged.getAttribute('data-course-id');
+                var targetCol = col.getAttribute('data-column');
+
+                fetch(moveUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ course_id: Number(courseId), column: targetCol })
+                }).then(function (r) {
+                    if (r.ok) flashSaved('Board updated');
+                }).catch(function () {});
+            });
+        });
+    })();
+</script>
+{% endblock %}
