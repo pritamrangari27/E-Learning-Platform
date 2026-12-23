@@ -1,249 +1,250 @@
 {% extends "base.html" %}
 
-{% block title %}Browse Courses - E-Learning Platform{% endblock %}
+{% block title %}Browse Courses - LearnHub{% endblock %}
 
-{% set back_button = {'url': url_for('dashboard'), 'label': 'Back to Dashboard'} %}
+{% block breadcrumb %}
+    <div style="line-height: 1.2;">
+        <div style="font-size: 0.9rem; font-weight: 700; color: var(--ink);">{% if session.role == 'instructor' %}My courses{% else %}Browse all courses{% endif %}</div>
+        <div style="font-size: 0.72rem; color: var(--muted); font-weight: 400;">{% if session.role == 'instructor' %}Courses you author and teach.{% else %}Explore every published course and enroll to start learning.{% endif %}</div>
+    </div>
+{% endblock %}
 
 {% block content %}
-<style>
-    /* Enhanced Styling while maintaining structure */
-    .course-card-horizontal {
-        transition: all 0.3s ease;
-    }
-    
-    .course-card-horizontal:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-    }
-    
-    /* Keep 5-column layout on desktop */
-    @media (min-width: 1400px) {
-        .courses-horizontal-container {
-            grid-template-columns: repeat(5, 1fr) !important;
-        }
-    }
-</style>
-
-<div class="row mb-4">
-    <div class="col-md-12">
-        <h1>Browse All Courses</h1>
-        <p class="text-muted">Explore and enroll in courses that interest you</p>
-    </div>
-</div>
-
-<!-- Courses Grid -->
 {% if courses %}
+    <div class="filter-toolbar">
+        <div class="search-field">
+            <i class="bi bi-search"></i>
+            <input type="text" id="catalogSearch" placeholder="Search by title, category, or instructor..." autocomplete="off" aria-label="Search courses">
+        </div>
+        <div class="category-pills" id="catalogCategoryPills" role="group" aria-label="Filter by category">
+            <button type="button" class="cat-pill active" data-category="all">All</button>
+            {% set seen_cats = [] %}
+            {% for course in courses %}
+                {% set cat = course.category or 'General' %}
+                {% if cat not in seen_cats %}
+                    {% set _ = seen_cats.append(cat) %}
+                    <button type="button" class="cat-pill" data-category="{{ cat | lower }}">{{ cat }}</button>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
     <div class="courses-horizontal-container" id="coursesContainer">
         {% for course in courses %}
-            <div class="course-card-horizontal" data-course-name="{{ course.title | lower }}" data-course-instructor="{{ course.instructor.full_name | lower }}" data-course-category="{{ course.category | lower }}">
+            <article class="course-card-horizontal"
+                     data-course-name="{{ course.title | lower }}"
+                     data-course-instructor="{{ course.instructor.full_name | lower }}"
+                     data-course-category="{{ (course.category or 'General') | lower }}">
+                <div class="course-card-accent-bar {% if course.id in enrolled_course_ids %}enrolled{% endif %}"></div>
                 <div class="course-card-horizontal-body">
-                    <!-- Title -->
-                    <h5 class="course-card-horizontal-title">{{ course.title }}</h5>
-                    
-                    <!-- Category Badge -->
-                    <span class="course-card-horizontal-category">{{ course.category }}</span>
-                    
-                    <!-- Stats -->
-                    <div class="course-card-horizontal-info">
-                        <div class="course-card-horizontal-stat">
-                            <i class="bi bi-people-fill" style="color: var(--primary-color);"></i>
-                            <strong>{{ course.enrollments|length }}</strong> students
-                        </div>
-                        <div class="course-card-horizontal-stat">
-                            <i class="bi bi-file-text" style="color: #28a745;"></i>
-                            <strong>{{ course.lessons|length }}</strong> lessons
-                        </div>
+                    <div class="course-card-meta-top">
+                        <span class="course-card-horizontal-category">{{ course.category or 'General' }}</span>
+                        {% if course.id in enrolled_course_ids %}
+                            <span style="font-size: 0.72rem; font-weight: 700; color: var(--success);">Enrolled</span>
+                        {% elif course.instructor_id|int == session.user_id|int %}
+                            <span style="font-size: 0.72rem; font-weight: 700; color: var(--accent);">Teaching</span>
+                        {% endif %}
                     </div>
-                    
-                    <!-- Instructor -->
+
+                    <h3 class="course-card-horizontal-title">{{ course.title }}</h3>
+                    {% if course.description %}
+                        <p class="course-card-excerpt">{{ course.description }}</p>
+                    {% endif %}
+
                     <div class="course-card-horizontal-instructor">
-                        <strong>{{ course.instructor.full_name }}</strong>
+                        <i class="bi bi-person"></i>
+                        <span>{{ course.instructor.full_name }}</span>
                     </div>
-                    
-                    <!-- Action Buttons -->
-                    <div class="course-card-button-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: auto;">
+
+                    <div class="course-card-horizontal-info">
+                        <span class="course-card-horizontal-stat">
+                            <i class="bi bi-people"></i>
+                            <strong>{{ course.enrollments|length }}</strong> students
+                        </span>
+                        <span class="course-card-horizontal-stat">
+                            <i class="bi bi-file-text"></i>
+                            <strong>{{ course.lessons|length }}</strong> lessons
+                        </span>
+                    </div>
+
+                    <div class="course-card-actions" {% if course.id not in enrolled_course_ids and session.role != 'student' %}style="grid-template-columns: 1fr;"{% endif %}>
                         {% if course.id in enrolled_course_ids %}
                             <a href="{{ url_for('view_course', course_id=course.id) }}" class="course-card-horizontal-button btn-continue">
-                                <i class="bi bi-play-circle"></i> Continue
+                                <i class="bi bi-play-fill"></i> Continue
                             </a>
-                            <button class="course-card-horizontal-button" style="background: #0066cc; color: white;" data-bs-toggle="modal" data-bs-target="#courseDetailModal{{ course.id }}">
-                                <i class="bi bi-info-circle"></i> Details
+                            <button type="button" class="course-card-horizontal-button btn-explore" data-bs-toggle="modal" data-bs-target="#courseDetailModal{{ course.id }}">
+                                Details
                             </button>
-                        {% elif course.instructor_id|int != session.user_id|int %}
-                            <button class="course-card-horizontal-button btn-explore" data-bs-toggle="modal" data-bs-target="#courseModal{{ course.id }}">
-                                <i class="bi bi-eye"></i> Explore
+                        {% elif session.role == 'student' %}
+                            <button type="button" class="course-card-horizontal-button btn-explore" data-bs-toggle="modal" data-bs-target="#courseModal{{ course.id }}">
+                                Details
                             </button>
                             <form method="POST" action="{{ url_for('enroll', course_id=course.id) }}" style="display: contents;">
-                                <button type="submit" class="course-card-horizontal-button btn-continue">
-                                    <i class="bi bi-plus-circle"></i> Enroll
+                                <button type="submit" class="course-card-horizontal-button btn-enroll">
+                                    <i class="bi bi-plus-lg"></i> Enroll
                                 </button>
                             </form>
                         {% else %}
-                            <button class="course-card-horizontal-button btn-explore" data-bs-toggle="modal" data-bs-target="#courseModal{{ course.id }}">
-                                <i class="bi bi-eye"></i> Explore
+                            <button type="button" class="course-card-horizontal-button btn-explore" data-bs-toggle="modal" data-bs-target="#courseModal{{ course.id }}">
+                                Details
                             </button>
                         {% endif %}
                     </div>
                 </div>
-            </div>
-            
-            <!-- Course Detail Modal (for non-enrolled courses) -->
+            </article>
+
+            {% set sorted_lessons = course.lessons|sort(attribute='lesson_number') %}
+            {% set total_mins = course.lessons|sum(attribute='duration_minutes') %}
             {% if course.id not in enrolled_course_ids %}
-                <div class="modal fade" id="courseModal{{ course.id }}" tabindex="-1">
-                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal fade" id="courseModal{{ course.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-course-dialog">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title">
-                                    <i class="bi bi-book-fill"></i> Course Details
-                                </h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                <h5 class="modal-title"><i class="bi bi-book text-primary"></i> Course overview</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body modal-body-course">
-                                <!-- Header -->
-                                <div class="course-modal-header-section">
-                                    <div>
-                                        <h3 class="course-modal-title">{{ course.title }}</h3>
+                                <div class="cm-top">
+                                    <div style="min-width: 0;">
+                                        <span class="course-card-horizontal-category">{{ course.category or 'General' }}</span>
+                                        <h3 class="cm-title">{{ course.title }}</h3>
+                                        <p class="cm-desc">{{ course.description }}</p>
                                     </div>
-                                    <span class="course-modal-category">{{ course.category }}</span>
-                                </div>
-                                
-                                <!-- Description -->
-                                <p class="course-modal-description">{{ course.description }}</p>
-                                
-                                <!-- Course Stats -->
-                                <div class="course-modal-info-grid">
-                                    <div class="course-modal-info-item">
-                                        <i class="bi bi-people-fill"></i>
-                                        <div>
-                                            <span class="course-modal-info-label">Total Students</span>
-                                            <span class="course-modal-info-value">{{ course.enrollments|length }}</span>
-                                        </div>
-                                    </div>
-                                    <div class="course-modal-info-item">
-                                        <i class="bi bi-file-text"></i>
-                                        <div>
-                                            <span class="course-modal-info-label">Total Lessons</span>
-                                            <span class="course-modal-info-value">{{ course.lessons|length }}</span>
-                                        </div>
-                                    </div>
-                                    <div class="course-modal-info-item">
-                                        <i class="bi bi-calendar-event"></i>
-                                        <div>
-                                            <span class="course-modal-info-label">Created</span>
-                                            <span class="course-modal-info-value">{{ course.created_at.strftime('%b %y') }}</span>
-                                        </div>
-                                    </div>
-                                    <div class="course-modal-info-item">
-                                        <i class="bi bi-tag"></i>
-                                        <div>
-                                            <span class="course-modal-info-label">Category</span>
-                                            <span class="course-modal-info-value">{{ course.category }}</span>
-                                        </div>
+                                    <div class="cm-instructor-chip" title="Instructor">
+                                        <span class="cm-instructor-avatar">{{ course.instructor.full_name[:1] }}</span>
+                                        <span class="cm-instructor-name">{{ course.instructor.full_name }}</span>
                                     </div>
                                 </div>
-                                
-                                <!-- Instructor Info -->
-                                <div class="course-modal-instructor-section">
-                                    <span class="course-modal-instructor-label">
-                                        <i class="bi bi-person-fill"></i> Course Instructor
-                                    </span>
-                                    <span class="course-modal-instructor-name">{{ course.instructor.full_name }}</span>
+
+                                <div class="cm-stats-bar">
+                                    <div class="cm-stat">
+                                        <span class="cm-stat-label">Students</span>
+                                        <span class="cm-stat-value">{{ course.enrollments|length }}</span>
+                                    </div>
+                                    <div class="cm-stat">
+                                        <span class="cm-stat-label">Lessons</span>
+                                        <span class="cm-stat-value">{{ course.lessons|length }}</span>
+                                    </div>
+                                    <div class="cm-stat">
+                                        <span class="cm-stat-label">Duration</span>
+                                        <span class="cm-stat-value">{% if total_mins >= 60 %}{{ (total_mins // 60) }}h {{ total_mins % 60 }}m{% elif total_mins > 0 %}{{ total_mins }}m{% else %}&mdash;{% endif %}</span>
+                                    </div>
+                                    <div class="cm-stat">
+                                        <span class="cm-stat-label">Created</span>
+                                        <span class="cm-stat-value">{{ course.created_at.strftime('%b %Y') }}</span>
+                                    </div>
                                 </div>
+
+                                {% if sorted_lessons %}
+                                    <div class="cm-curriculum-header">
+                                        <h6 class="cm-curriculum-title">Curriculum preview</h6>
+                                        <span style="font-size: 0.72rem; color: var(--muted);">{{ sorted_lessons|length }} lessons</span>
+                                    </div>
+                                    <div class="cm-lesson-list">
+                                        {% for lesson in sorted_lessons[:6] %}
+                                            <div class="cm-lesson-item">
+                                                <div class="cm-lesson-left">
+                                                    <span class="cm-lesson-num">{{ lesson.lesson_number }}</span>
+                                                    <span class="cm-lesson-name">{{ lesson.title }}</span>
+                                                </div>
+                                                <span class="cm-lesson-dur">{% if lesson.duration_minutes %}{{ lesson.duration_minutes }} min{% endif %}</span>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                {% if course.instructor_id|int != session.user_id|int %}
-                                <form method="POST" action="{{ url_for('enroll', course_id=course.id) }}" style="display: inline;">
-                                    <button type="submit" class="btn btn-primary">
-                                        <i class="bi bi-plus-circle"></i> Enroll Now
-                                    </button>
-                                </form>
+                                <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Close</button>
+                                {% if session.role == 'student' %}
+                                    <form method="POST" action="{{ url_for('enroll', course_id=course.id) }}" style="display: inline;">
+                                        <button type="submit" class="btn btn-primary btn-sm px-3">
+                                            <i class="bi bi-plus-lg me-1"></i> Enroll now
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <a href="{{ url_for('view_course', course_id=course.id) }}" class="btn btn-primary btn-sm px-3">
+                                        Open course
+                                    </a>
                                 {% endif %}
                             </div>
                         </div>
                     </div>
                 </div>
             {% else %}
-                <!-- Enrolled Course Detail Modal -->
-                <div class="modal fade" id="courseDetailModal{{ course.id }}" tabindex="-1">
-                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal fade" id="courseDetailModal{{ course.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-course-dialog">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title">
-                                    <i class="bi bi-book-fill"></i> Course Details
-                                </h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                <h5 class="modal-title"><i class="bi bi-book text-primary"></i> Course overview</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body modal-body-course">
-                                <!-- Header -->
-                                <div class="course-modal-header-section">
-                                    <div>
-                                        <h3 class="course-modal-title">{{ course.title }}</h3>
+                                <div class="cm-top">
+                                    <div style="min-width: 0;">
+                                        <span class="course-card-horizontal-category">{{ course.category or 'General' }}</span>
+                                        <h3 class="cm-title">{{ course.title }}</h3>
+                                        <p class="cm-desc">{{ course.description }}</p>
                                     </div>
-                                    <span class="course-modal-category">{{ course.category }}</span>
+                                    <div class="cm-instructor-chip" title="Instructor">
+                                        <span class="cm-instructor-avatar">{{ course.instructor.full_name[:1] }}</span>
+                                        <span class="cm-instructor-name">{{ course.instructor.full_name }}</span>
+                                    </div>
                                 </div>
-                                
-                                <!-- Description -->
-                                <p class="course-modal-description">{{ course.description }}</p>
-                                
-                                <!-- Progress Section -->
+
                                 {% set enrollment = course.enrollments|selectattr('student_id', 'equalto', session.user_id)|first %}
                                 {% if enrollment %}
-                                    <div style="padding: 1rem; background: linear-gradient(135deg, #f0f7ff 0%, #e7f1ff 100%); border-radius: 8px; border-left: 3px solid var(--primary-color); margin-bottom: 1.5rem;">
-                                        <div style="margin-bottom: 0.75rem;">
-                                            <div style="font-size: 0.75rem; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.3px; font-weight: 700; margin-bottom: 0.5rem;">Your Progress</div>
-                                            <div style="font-size: 1.5rem; font-weight: 900; color: var(--primary-color); margin-bottom: 0.75rem;">{{ enrollment.progress|int }}% Complete</div>
+                                    <div class="cm-progress-box">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--success);">Your progress</span>
+                                            <span style="font-size: 0.82rem; font-weight: 800; color: var(--success);">{{ enrollment.progress|int }}% complete</span>
                                         </div>
-                                        <div class="course-card-horizontal-progress" style="height: 8px;">
+                                        <div class="course-card-horizontal-progress" style="height: 6px; background: #CCFBF1;">
                                             <div class="course-card-horizontal-progress-bar" style="width: {{ enrollment.progress|int }}%;"></div>
                                         </div>
                                     </div>
                                 {% endif %}
-                                
-                                <!-- Course Stats -->
-                                <div class="course-modal-info-grid">
-                                    <div class="course-modal-info-item">
-                                        <i class="bi bi-people-fill"></i>
-                                        <div>
-                                            <span class="course-modal-info-label">Total Students</span>
-                                            <span class="course-modal-info-value">{{ course.enrollments|length }}</span>
-                                        </div>
+
+                                <div class="cm-stats-bar">
+                                    <div class="cm-stat">
+                                        <span class="cm-stat-label">Students</span>
+                                        <span class="cm-stat-value">{{ course.enrollments|length }}</span>
                                     </div>
-                                    <div class="course-modal-info-item">
-                                        <i class="bi bi-file-text"></i>
-                                        <div>
-                                            <span class="course-modal-info-label">Total Lessons</span>
-                                            <span class="course-modal-info-value">{{ course.lessons|length }}</span>
-                                        </div>
+                                    <div class="cm-stat">
+                                        <span class="cm-stat-label">Lessons</span>
+                                        <span class="cm-stat-value">{{ course.lessons|length }}</span>
                                     </div>
-                                    <div class="course-modal-info-item">
-                                        <i class="bi bi-calendar-event"></i>
-                                        <div>
-                                            <span class="course-modal-info-label">Created</span>
-                                            <span class="course-modal-info-value">{{ course.created_at.strftime('%b %y') }}</span>
-                                        </div>
+                                    <div class="cm-stat">
+                                        <span class="cm-stat-label">Duration</span>
+                                        <span class="cm-stat-value">{% if total_mins >= 60 %}{{ (total_mins // 60) }}h {{ total_mins % 60 }}m{% elif total_mins > 0 %}{{ total_mins }}m{% else %}&mdash;{% endif %}</span>
                                     </div>
-                                    <div class="course-modal-info-item">
-                                        <i class="bi bi-tag"></i>
-                                        <div>
-                                            <span class="course-modal-info-label">Category</span>
-                                            <span class="course-modal-info-value">{{ course.category }}</span>
-                                        </div>
+                                    <div class="cm-stat">
+                                        <span class="cm-stat-label">Created</span>
+                                        <span class="cm-stat-value">{{ course.created_at.strftime('%b %Y') }}</span>
                                     </div>
                                 </div>
-                                
-                                <!-- Instructor Info -->
-                                <div class="course-modal-instructor-section">
-                                    <span class="course-modal-instructor-label">
-                                        <i class="bi bi-person-fill"></i> Course Instructor
-                                    </span>
-                                    <span class="course-modal-instructor-name">{{ course.instructor.full_name }}</span>
-                                </div>
+
+                                {% if sorted_lessons %}
+                                    <div class="cm-curriculum-header">
+                                        <h6 class="cm-curriculum-title">Curriculum preview</h6>
+                                        <span style="font-size: 0.72rem; color: var(--muted);">{{ sorted_lessons|length }} lessons</span>
+                                    </div>
+                                    <div class="cm-lesson-list">
+                                        {% for lesson in sorted_lessons[:6] %}
+                                            <div class="cm-lesson-item">
+                                                <div class="cm-lesson-left">
+                                                    <span class="cm-lesson-num">{{ lesson.lesson_number }}</span>
+                                                    <span class="cm-lesson-name">{{ lesson.title }}</span>
+                                                </div>
+                                                <span class="cm-lesson-dur">{% if lesson.duration_minutes %}{{ lesson.duration_minutes }} min{% endif %}</span>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                <a href="{{ url_for('view_course', course_id=course.id) }}" class="btn btn-primary">
-                                    <i class="bi bi-play-circle"></i> Continue Learning
+                                <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Close</button>
+                                <a href="{{ url_for('view_course', course_id=course.id) }}" class="btn btn-primary btn-sm px-3">
+                                    <i class="bi bi-play-fill me-1"></i> Continue learning
                                 </a>
                             </div>
                         </div>
@@ -252,16 +253,73 @@
             {% endif %}
         {% endfor %}
     </div>
+
+    <div class="no-results-banner" id="catalogNoResults">
+        <i class="bi bi-search mb-2 d-block" style="font-size: 1.5rem;"></i>
+        No courses match your search or selected category.
+    </div>
 {% else %}
-    <div class="alert alert-warning border-0" role="alert" style="background: linear-gradient(135deg, #fff8e7 0%, #fffbf0 100%); border-left: 4px solid var(--warning-color);">
-        <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-exclamation-triangle" style="font-size: 1.5rem; color: var(--warning-color);"></i>
+    <div class="empty-state">
+        <div class="empty-state-body">
+            <span class="empty-state-icon"><i class="bi bi-collection"></i></span>
             <div>
-                <strong style="color: #856404;">No courses available</strong> 
-                <span style="color: #666;">Please check back later for new courses.</span>
+                <h3 class="empty-state-title">No courses available</h3>
+                <p class="empty-state-text">Please check back later for newly published courses.</p>
             </div>
         </div>
     </div>
 {% endif %}
+{% endblock %}
 
+{% block extra_js %}
+<script>
+    (function () {
+        var searchInput = document.getElementById('catalogSearch');
+        var pills = document.querySelectorAll('#catalogCategoryPills .cat-pill');
+        var container = document.getElementById('coursesContainer');
+        var noResults = document.getElementById('catalogNoResults');
+        if (!container) return;
+
+        var activeCategory = 'all';
+
+        function applyFilters() {
+            var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            var cards = container.querySelectorAll('.course-card-horizontal');
+            var visible = 0;
+
+            cards.forEach(function (card) {
+                var name = card.getAttribute('data-course-name') || '';
+                var instructor = card.getAttribute('data-course-instructor') || '';
+                var category = card.getAttribute('data-course-category') || '';
+
+                var matchesText = !q || name.indexOf(q) !== -1 || instructor.indexOf(q) !== -1 || category.indexOf(q) !== -1;
+                var matchesCat = activeCategory === 'all' || category === activeCategory;
+
+                if (matchesText && matchesCat) {
+                    card.style.display = '';
+                    visible++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            if (noResults) {
+                noResults.style.display = visible === 0 ? 'block' : 'none';
+            }
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', applyFilters);
+        }
+
+        pills.forEach(function (pill) {
+            pill.addEventListener('click', function () {
+                pills.forEach(function (p) { p.classList.remove('active'); });
+                pill.classList.add('active');
+                activeCategory = pill.getAttribute('data-category');
+                applyFilters();
+            });
+        });
+    })();
+</script>
 {% endblock %}

@@ -4,1187 +4,1771 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}E-Learning Platform{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <style>
         :root {
-            --primary-color: #0066cc;
-            --secondary-color: #6c757d;
-            --success-color: #28a745;
-            --danger-color: #dc3545;
-            --warning-color: #ffc107;
-            --info-color: #17a2b8;
+            --canvas: #F4F6F9;
+            --surface: #FFFFFF;
+            --surface-subtle: #F8FAFC;
+            --ink: #0F172A;
+            --ink-secondary: #334155;
+            --muted: #64748B;
+            --line: #E2E8F0;
+            --line-strong: #CBD5E1;
+            --accent: #1D4ED8;
+            --accent-hover: #1E40AF;
+            --accent-soft: #EFF6FF;
+            --success: #0F766E;
+            --success-hover: #115E59;
+            --success-soft: #F0FDFA;
+            --warning: #B45309;
+            --warning-soft: #FFFBEB;
+            --danger: #DC2626;
+            --sidebar-w: 220px;
+            --topbar-h: 52px;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+
+            /* Legacy aliases for untouched templates */
+            --primary-color: #1D4ED8;
+            --secondary-color: #64748B;
+            --success-color: #0F766E;
+            --danger-color: #DC2626;
+            --warning-color: #D97706;
+            --info-color: #0284C7;
         }
-        
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #f8f9fa;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        
-        .navbar {
-            background: linear-gradient(135deg, #0066cc 0%, #004999 100%);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        
-        .navbar-brand {
-            font-weight: bold;
-            font-size: 1.5rem;
-            letter-spacing: 0.5px;
-        }
-        
-        .main-container {
-            min-height: calc(100vh - 60px);
-            padding-top: 2rem;
-            padding-bottom: 2rem;
-        }
-        
-        .card {
-            border: none;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
-        }
-        
-        .btn-primary {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
-        
-        .btn-primary:hover {
-            background-color: #0052a3;
-            border-color: #0052a3;
-        }
-        
-        .course-card {
-            border: none;
-            border-radius: 12px;
-            overflow: hidden;
-            background: linear-gradient(135deg, #ffffff 0%, #f5f7fa 100%);
-            border-left: 5px solid var(--primary-color);
-            transition: all 0.3s ease;
-            position: relative;
-            backdrop-filter: blur(10px);
-        }
-        
-        .course-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 12px 32px rgba(0, 102, 204, 0.15);
-            border-left-color: var(--info-color);
-        }
-        
-        .course-card-header {
-            padding: 0.5rem 0 1rem 0;
-            border-bottom: 2px solid #f0f2f5;
-            margin-bottom: 1.2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 1rem;
-        }
-        
-        .course-card-title {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #1a1a1a;
-            line-height: 1.4;
+            background-color: var(--canvas);
+            color: var(--ink);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 0.85rem;
+            line-height: 1.45;
             margin: 0;
-            flex: 1;
+            -webkit-font-smoothing: antialiased;
         }
-        
-        .course-card-description {
-            font-size: 0.9rem;
-            color: #666;
-            line-height: 1.5;
-            margin-bottom: 1rem;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
+
+        h1, h2, h3, h4, h5, h6,
+        .font-display {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            letter-spacing: -0.02em;
+            color: var(--ink);
         }
-        
-        .course-badge {
-            display: inline-block;
-            padding: 0.35rem 0.8rem;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            white-space: nowrap;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
         }
-        
-        .badge-category {
-            background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
-            color: white;
-            font-size: 0.75rem;
-            padding: 0.4rem 0.9rem;
-            border-radius: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-weight: 600;
-        }
-        
-        .badge-completed {
-            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
-            color: white;
-        }
-        
-        .course-info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin: 1rem 0;
-            padding: 1rem;
-            background: rgba(0, 102, 204, 0.05);
-            border-radius: 8px;
-        }
-        
-        .course-info-item {
+
+        /* =========================================================
+           APP SHELL (Sidebar + Topbar + Content)
+           ========================================================= */
+        .app-shell {
             display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        
-        .course-info-label {
-            font-size: 0.8rem;
-            color: #888;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            font-weight: 600;
-        }
-        
-        .course-info-value {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: #1a1a1a;
-        }
-        
-        .instructor-info {
-            padding: 1rem;
-            background: linear-gradient(135deg, #f0f7ff 0%, #e7f1ff 100%);
-            border-radius: 8px;
-            margin: 1rem 0;
-            border-left: 3px solid var(--primary-color);
-        }
-        
-        .instructor-label {
-            font-size: 0.75rem;
-            color: #0066cc;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            font-weight: 700;
-            display: block;
-            margin-bottom: 0.3rem;
-        }
-        
-        .instructor-badge {
-            background: transparent;
-            color: #0066cc;
-            font-weight: 700;
-            border-radius: 6px;
-            padding: 0;
-            font-size: 0.95rem;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-        
-        .progress-section {
-            margin: 1rem 0;
-        }
-        
-        .progress-label {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 0.5rem;
-        }
-        
-        .progress-text {
-            font-size: 0.75rem;
-            color: #888;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            font-weight: 600;
-        }
-        
-        .progress-percentage {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--primary-color);
-        }
-        
-        .progress {
-            height: 8px;
-            background-color: #e9ecef;
-            border-radius: 4px;
-            overflow: hidden;
-        }
-        
-        .lesson-card {
-            border-left: 4px solid var(--success-color);
-        }
-        
-        .section-header {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 2.5rem;
-            padding-bottom: 1.5rem;
-            border-bottom: 3px solid transparent;
-            border-image: linear-gradient(90deg, var(--primary-color), #10b981) 1;
-            animation: slideInUp 0.6s ease-out;
-        }
-        
-        .section-header-icon {
-            font-size: 1.8rem;
-            color: white;
-            background: linear-gradient(135deg, var(--primary-color), #10b981);
-            width: 60px;
-            height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0, 102, 204, 0.25);
-            animation: bounceIn 0.7s ease-out;
-        }
-        
-        .section-header-text h2 {
-            font-size: 1.8rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #0066cc, #10b981);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin: 0;
-            letter-spacing: -0.5px;
-        }
-        
-        .section-header-text p {
-            font-size: 0.95rem;
-            color: #666;
-            margin: 0.3rem 0 0 0;
-            font-weight: 500;
-        }
-        
-        .course-buttons {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 0.5rem;
-            margin-top: 1rem;
-        }
-        
-        .course-buttons.single {
-            grid-template-columns: 1fr;
-        }
-        
-        .btn-sm {
-            font-size: 0.85rem;
-            border-radius: 6px;
-            font-weight: 600;
-            padding: 0.5rem 1rem;
-        }
-        
-        .form-control:focus,
-        .form-select:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
-        }
-        
-        .footer {
-            background-color: #f8f9fa;
-            border-top: 1px solid #dee2e6;
-            margin-top: 3rem;
-            padding: 2rem 0;
-            color: #6c757d;
-        }
-        
-        .progress-badge {
-            display: inline-block;
-            padding: 0.5rem 1rem;
-            border-radius: 50px;
-            font-weight: bold;
-            font-size: 0.9rem;
-        }
-        
-        .progress-badge.high {
-            background-color: #d4edda;
-            color: #155724;
-        }
-        
-        .progress-badge.medium {
-            background-color: #fff3cd;
-            color: #856404;
-        }
-        
-        .progress-badge.low {
-            background-color: #f8d7da;
-            color: #721c24;
-        }
-        
-        .instructor-badge {
-            background-color: #e7f3ff;
-            color: #0066cc;
-            font-weight: bold;
-            border-radius: 50px;
-            padding: 0.25rem 0.75rem;
-            font-size: 0.85rem;
-        }
-        
-        .footer {
-            background: linear-gradient(135deg, #0f172a 0%, #1a1f35 50%, #2d1b4e 100%);
-            border-top: 1px solid rgba(0, 165, 233, 0.1);
-            margin-top: 3rem;
-            padding: 2rem 0;
-            text-align: center;
-            color: #cbd5e1;
-            z-index: 1;
-        }
-        
-        .footer p {
-            margin: 0;
-            font-size: 0.85rem;
-            color: #cbd5e1;
-            letter-spacing: 0.3px;
-        }
-        
-        .footer a {
-            color: #0ea5e9;
-            text-decoration: none;
-            font-weight: 600;
-            transition: color 0.3s ease;
-        }
-        
-        .footer a:hover {
-            color: #7c3aed;
-        }
-        
-        .footer-separator {
-            color: #64748b;
-            margin: 0 0.5rem;
-        }
-        
-        /* Course Grid Layout - 5 per row */
-        .courses-horizontal-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
+            min-height: 100vh;
+            width: 100%;
         }
 
-        /* Progress Bar Container - Course Details */
-        .progress-bar-container {
-            background: linear-gradient(135deg, rgba(14, 165, 233, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
-            padding: 1.25rem;
-            border-radius: 12px;
-            border-left: 4px solid linear-gradient(135deg, #0ea5e9, #10b981);
-            animation: slideInUp 0.6s ease-out;
-        }
-
-        .progress-label {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.75rem;
-        }
-
-        .progress-text {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: #1f2937;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .progress-percent {
-            font-size: 1.4rem;
-            font-weight: 900;
-            background: linear-gradient(135deg, #0ea5e9, #10b981);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .progress-large {
-            height: 8px;
-            background: rgba(0, 0, 0, 0.1);
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
-        }
-
-        .progress-bar {
-            background: linear-gradient(90deg, #0ea5e9, #10b981, #3b82f6);
-            height: 100%;
-            border-radius: 10px;
-            transition: width 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
-            box-shadow: 0 0 10px rgba(14, 165, 233, 0.4);
-        }
-
-        .progress-bar.progress-animated {
-            background: linear-gradient(90deg, #0ea5e9 0%, #10b981 50%, #3b82f6 100%);
-            background-size: 200% 100%;
-            animation: gradientShift 3s ease infinite, slideIn 0.8s ease-out;
-        }
-
-        /* ANIMATIONS */
-        @keyframes slideInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes slideIn {
-            from {
-                transform: scaleX(0);
-                transform-origin: left;
-            }
-            to {
-                transform: scaleX(1);
-                transform-origin: left;
-            }
-        }
-
-        @keyframes gradientShift {
-            0% {
-                background-position: 0% center;
-            }
-            50% {
-                background-position: 100% center;
-            }
-            100% {
-                background-position: 0% center;
-            }
-        }
-
-        @keyframes fadeInScale {
-            from {
-                opacity: 0;
-                transform: scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                opacity: 1;
-            }
-            50% {
-                opacity: 0.7;
-            }
-        }
-
-        /* Apply animations to cards */
-        .card {
-            animation: fadeInScale 0.5s ease-out;
-        }
-
-        .course-card-horizontal {
-            animation: fadeInScale 0.5s ease-out;
-            transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
-        }
-
-        .course-card-horizontal:hover {
-            transform: translateY(-6px) scale(1.02);
-            box-shadow: 0 20px 40px rgba(0, 102, 204, 0.2);
-        }
-
-        .btn {
-            transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-        }
-
-        /* Section header animations */
-        .section-header {
-            animation: slideInUp 0.6s ease-out;
-        }
-
-        .section-header-icon {
-            animation: bounceIn 0.7s ease-out;
-        }
-
-        @keyframes bounceIn {
-            0% {
-                opacity: 0;
-                transform: scale(0.3);
-            }
-            50% {
-                opacity: 1;
-                transform: scale(1.05);
-            }
-            70% {
-                transform: scale(0.9);
-            }
-            100% {
-                transform: scale(1);
-            }
-        }
-
-        /* Modal animations */
-        .modal.fade .modal-dialog {
-            animation: slideInDown 0.3s ease-out;
-        }
-
-        @keyframes slideInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Hover effect on links */
-        a {
-            transition: color 0.3s ease, text-decoration 0.3s ease;
-        }
-
-        /* Badge animations */
-        .badge {
-            animation: fadeInScale 0.4s ease-out;
-        }
-        
-        .courses-horizontal-container {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 1.5rem;
-            padding: 1rem 0;
-        }
-        
-        .course-card-horizontal {
-            border: none;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #ffffff 0%, #f5f7fa 100%);
-            box-shadow: 0 4px 16px rgba(0, 102, 204, 0.12);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            overflow: hidden;
-            border-top: 3px solid transparent;
-            border-image: linear-gradient(90deg, var(--primary-color), #10b981) 1;
-            position: relative;
-        }
-        
-        .course-card-horizontal::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 0;
-            background: linear-gradient(135deg, rgba(0, 102, 204, 0.05), rgba(16, 185, 129, 0.05));
-            transition: height 0.4s ease;
-        }
-        
-        .course-card-horizontal:hover::before {
-            height: 100%;
-        }
-        
-        .course-card-horizontal:hover {
-            transform: translateY(-10px) scale(1.03);
-            box-shadow: 0 16px 40px rgba(0, 102, 204, 0.2);
-        }
-        
-        .course-card-horizontal-body {
-            padding: 1.5rem;
+        .app-sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: var(--sidebar-w);
+            background: var(--surface);
+            border-right: 1px solid var(--line);
             display: flex;
             flex-direction: column;
-            height: 100%;
-            position: relative;
-            z-index: 1;
+            z-index: 1040;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        
-        .course-card-horizontal-title {
-            font-size: 1.05rem;
-            font-weight: 800;
-            color: #0f172a;
-            margin-bottom: 0.75rem;
-            line-height: 1.35;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            letter-spacing: -0.3px;
-        }
-        
-        .course-card-horizontal-category {
-            display: inline-block;
-            background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
-            color: white;
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 0.35rem 0.75rem;
-            border-radius: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            margin-bottom: 0.9rem;
-            width: fit-content;
-            box-shadow: 0 2px 8px rgba(0, 102, 204, 0.15);
-        }
-        
-        .course-card-horizontal-info {
-            display: flex;
-            gap: 1.2rem;
-            margin-bottom: 0.9rem;
-            font-size: 0.85rem;
-            padding: 0.75rem 0;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-        }
-        
-        .course-card-horizontal-stat {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            color: #666;
-            font-weight: 500;
-        }
-        
-        .course-card-horizontal-stat strong {
-            color: var(--primary-color);
-            font-weight: 800;
-            font-size: 1rem;
-        }
-        
-        .course-card-horizontal-instructor {
-            font-size: 0.8rem;
-            color: #555;
-            margin-bottom: 0.9rem;
-            display: -webkit-box;
-            -webkit-line-clamp: 1;
-            line-clamp: 1;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            font-weight: 600;
-        }
-        
-        .course-card-horizontal-instructor strong {
-            color: var(--primary-color);
-            font-weight: 800;
-        }
-        
-        .course-card-horizontal-progress {
-            width: 100%;
-            height: 6px;
-            background: #e9ecef;
-            border-radius: 3px;
-            margin-bottom: 1rem;
-            overflow: hidden;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
-        }
-        
-        .course-card-horizontal-progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, #0066cc, #00a8e8);
-            border-radius: 3px;
-            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 0 8px rgba(0, 102, 204, 0.3);
-        }
-        
-        .course-card-horizontal-button {
-            margin-top: auto;
-            padding: 0.75rem;
-            font-size: 0.85rem;
-            border-radius: 8px;
-            border: none;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            text-decoration: none;
-            width: 100%;
-            letter-spacing: 0.2px;
-        }
-        
-        .btn-explore {
-            background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
-            color: white;
-            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.25);
-        }
-        
-        .btn-explore:hover {
-            background: linear-gradient(135deg, #0052a3 0%, #003d7a 100%);
-            transform: scale(1.05);
-            box-shadow: 0 6px 16px rgba(0, 102, 204, 0.35);
-        }
-        
-        .btn-continue {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: white;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
-        }
-        
-        .btn-continue:hover {
-            background: linear-gradient(135deg, #059669 0%, #047857 100%);
-            transform: scale(1.05);
-            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
-        }
-        
-        /* Course Detail Modal */
-        .modal-body-course {
-            max-height: 70vh;
-            overflow-y: auto;
-        }
-        
-        .course-modal-header-section {
-            display: flex;
-            justify-content: space-between;
-            align-items: start;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-            padding-bottom: 1rem;
-            border-bottom: 2px solid #f0f2f5;
-        }
-        
-        .course-modal-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #1a1a1a;
-            flex: 1;
-        }
-        
-        .course-modal-category {
-            background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
-            color: white;
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 0.5rem 1rem;
-            border-radius: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            white-space: nowrap;
-        }
-        
-        .course-modal-info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-            padding: 1rem;
-            background: rgba(0, 102, 204, 0.05);
-            border-radius: 8px;
-        }
-        
-        .course-modal-info-item {
+
+        .sidebar-brand {
             display: flex;
             align-items: center;
             gap: 0.75rem;
+            height: var(--topbar-h);
+            padding: 0 1.25rem;
+            border-bottom: 1px solid var(--line);
+            text-decoration: none;
+            color: var(--ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.05rem;
+            letter-spacing: -0.025em;
         }
-        
-        .course-modal-info-item i {
-            color: var(--primary-color);
-            font-size: 1.25rem;
+
+        .sidebar-brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
         }
-        
-        .course-modal-info-label {
-            font-size: 0.75rem;
-            color: #888;
+
+        .sidebar-nav-section {
+            padding: 1.25rem 0.75rem 0.5rem;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .sidebar-section-label {
+            font-size: 0.6875rem;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            padding: 0 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.48rem 0.65rem;
+            margin-bottom: 0.15rem;
+            border-radius: var(--radius-sm);
+            color: var(--ink-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.84rem;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .sidebar-link i {
+            font-size: 1.05rem;
+            color: var(--muted);
+            width: 20px;
+            text-align: center;
+            transition: color 0.15s ease;
+        }
+
+        .sidebar-link:hover {
+            background: var(--surface-subtle);
+            color: var(--ink);
+        }
+
+        .sidebar-link:hover i {
+            color: var(--ink);
+        }
+
+        .sidebar-link.active {
+            background: var(--accent-soft);
+            color: var(--accent);
             font-weight: 600;
-            display: block;
         }
-        
-        .course-modal-info-value {
-            font-size: 0.95rem;
+
+        .sidebar-link.active i {
+            color: var(--accent);
+        }
+
+        .sidebar-footer {
+            padding: 0.7rem 0.75rem 3.15rem;
+            border-top: 1px solid var(--line);
+            background: var(--surface-subtle);
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.4rem 0.45rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 700;
-            color: #1a1a1a;
-        }
-        
-        .course-modal-description {
-            margin-bottom: 1.5rem;
-            font-size: 0.95rem;
-            color: #666;
-            line-height: 1.6;
-        }
-        
-        .course-modal-instructor-section {
-            padding: 1rem;
-            background: linear-gradient(135deg, #f0f7ff 0%, #e7f1ff 100%);
-            border-radius: 8px;
-            border-left: 3px solid var(--primary-color);
-            margin-bottom: 1.5rem;
-        }
-        
-        .course-modal-instructor-label {
-            font-size: 0.75rem;
-            color: var(--primary-color);
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
             text-transform: uppercase;
-            letter-spacing: 0.3px;
-            font-weight: 700;
+        }
+
+        .sidebar-user-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .sidebar-user-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.25;
+        }
+
+        .sidebar-user-role {
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-transform: capitalize;
+            line-height: 1.25;
+        }
+
+        .sidebar-logout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            width: 100%;
+            padding: 0.48rem 0.75rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink-secondary);
+            text-decoration: none;
+            font-size: 0.825rem;
+            font-weight: 600;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .sidebar-logout:hover {
+            border-color: var(--line-strong);
+            color: var(--danger);
+            background: #FEF2F2;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            z-index: 1035;
+        }
+
+        .sidebar-backdrop.show {
             display: block;
-            margin-bottom: 0.3rem;
         }
-        
-        .course-modal-instructor-name {
-            font-size: 0.95rem;
+
+        .app-main {
+            flex: 1;
+            min-width: 0;
+            margin-left: var(--sidebar-w);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .app-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            height: var(--topbar-h);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0 2rem;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        .sidebar-toggle {
+            display: none;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink);
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            cursor: pointer;
+        }
+
+        .topbar-crumb {
+            font-size: 0.875rem;
+            color: var(--muted);
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .topbar-crumb strong {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .streak-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.24rem 0.6rem;
+            border-radius: 999px;
+            background: #FFF7ED;
+            border: 1px solid #FED7AA;
+            color: #C2410C;
+            font-size: 0.72rem;
             font-weight: 700;
-            color: var(--primary-color);
+            white-space: nowrap;
         }
-        
-        /* Responsive Grid Layout */
-        @media (max-width: 1400px) {
-            .courses-horizontal-container {
-                grid-template-columns: repeat(4, 1fr);
+
+        .notif-btn {
+            position: relative;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .notif-btn:hover {
+            background: var(--surface-subtle);
+            color: var(--ink);
+            border-color: var(--line-strong);
+        }
+
+        .notif-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: var(--danger);
+            color: #fff;
+            font-size: 0.62rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            border: 2px solid #fff;
+        }
+
+        .notif-menu {
+            width: 320px;
+            padding: 0;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            margin-top: 0.4rem !important;
+        }
+
+        .notif-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.65rem 0.9rem;
+            border-bottom: 1px solid var(--line);
+            background: var(--surface-subtle);
+        }
+
+        .notif-header strong {
+            font-size: 0.8rem;
+            color: var(--ink);
+        }
+
+        .notif-mark-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--accent);
+            cursor: pointer;
+        }
+
+        .notif-mark-btn:hover {
+            text-decoration: underline;
+        }
+
+        .notif-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .notif-item {
+            display: flex;
+            gap: 0.6rem;
+            padding: 0.65rem 0.9rem;
+            border-bottom: 1px solid var(--line);
+            text-decoration: none;
+            color: var(--ink);
+            background: var(--surface);
+            transition: background-color 0.12s ease;
+        }
+
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+
+        .notif-item:hover {
+            background: var(--surface-subtle);
+        }
+
+        .notif-item.unread {
+            background: #F8FBFF;
+        }
+
+        .notif-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .notif-icon.announcement { background: #FFF7ED; color: #C2410C; }
+        .notif-icon.lesson       { background: var(--accent-soft); color: var(--accent); }
+        .notif-icon.certificate  { background: var(--success-soft); color: var(--success); }
+        .notif-icon.info         { background: #F1F5F9; color: var(--ink-secondary); }
+
+        .notif-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--ink);
+            line-height: 1.25;
+        }
+
+        .notif-msg {
+            font-size: 0.72rem;
+            color: var(--muted);
+            line-height: 1.3;
+            margin-top: 0.1rem;
+        }
+
+        .notif-time {
+            font-size: 0.66rem;
+            color: #94A3B8;
+            margin-top: 0.2rem;
+        }
+
+        .notif-empty {
+            padding: 1.4rem 1rem;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+        .topbar-role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--line);
+            color: var(--ink-secondary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .topbar-role-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        .main-container {
+            flex: 1;
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0.9rem 1.35rem 3.25rem;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1045;
+            min-height: 36px;
+            border-top: 1px solid #CBD5E1;
+            background: #E8EEF6;
+            padding: 0.45rem 1.25rem;
+            color: #334155;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .footer strong {
+            color: #1D4ED8;
+            font-weight: 700;
+        }
+
+        .footer p {
+            margin: 0;
+        }
+
+        /* =========================================================
+           BACK BUTTON & FLASH MESSAGES
+           ========================================================= */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--muted);
+            text-decoration: none;
+            margin-bottom: 1.25rem;
+            transition: color 0.15s ease;
+        }
+
+        .back-link:hover {
+            color: var(--accent);
+        }
+
+        .flash-stack {
+            position: fixed;
+            top: calc(var(--topbar-h) + 12px);
+            right: 20px;
+            z-index: 1080;
+            width: min(360px, calc(100vw - 2rem));
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            pointer-events: none;
+        }
+
+        .flash-alert {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.6rem 0.9rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line);
+            background: var(--surface);
+            font-size: 0.82rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-md);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .flash-alert.flash-success { border-color: #99F6E4; background: var(--success-soft); color: var(--success); }
+        .flash-alert.flash-danger  { border-color: #FECACA; background: #FEF2F2; color: var(--danger); }
+        .flash-alert.flash-warning { border-color: #FDE68A; background: var(--warning-soft); color: var(--warning); }
+        .flash-alert.flash-info    { border-color: #BFDBFE; background: var(--accent-soft); color: var(--accent); }
+
+        /* =========================================================
+           GLOBAL COMPONENT REFINEMENTS
+           ========================================================= */
+        .card {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-xs);
+            background: var(--surface);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .btn {
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus {
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        .btn-outline-secondary {
+            border-color: var(--line-strong);
+            color: var(--ink-secondary);
+            background: var(--surface);
+        }
+
+        .btn-outline-secondary:hover {
+            background: var(--surface-subtle);
+            border-color: var(--muted);
+            color: var(--ink);
+        }
+
+        .form-control,
+        .form-select {
+            border: 1px solid var(--line-strong);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            color: var(--ink);
+            background-color: var(--surface);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+        }
+
+        /* =========================================================
+           PAGE HEADER & SECTION HEADERS
+           ========================================================= */
+        .page-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .page-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--ink);
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 0.82rem;
+            margin: 0.15rem 0 0;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--line);
+            flex-wrap: wrap;
+        }
+
+        .section-header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .section-header-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+            flex-shrink: 0;
+        }
+
+        .section-header-text h2 {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin: 0;
+            letter-spacing: -0.015em;
+        }
+
+        .section-header-text p {
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin: 0.05rem 0 0;
+        }
+
+        .section-link {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .section-link:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        /* =========================================================
+           KPI STRIP (Hairline-divided horizontal metrics)
+           ========================================================= */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-xs);
+            overflow: hidden;
+            margin-bottom: 1.35rem;
+        }
+
+        .kpi-item {
+            padding: 0.8rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            border-right: 1px solid var(--line);
+        }
+
+        .kpi-item:last-child {
+            border-right: none;
+        }
+
+        .kpi-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.2rem;
+        }
+
+        .kpi-value {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.025em;
+        }
+
+        .kpi-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-icon.blue   { background: var(--accent-soft);  color: var(--accent); }
+        .kpi-icon.teal   { background: var(--success-soft); color: var(--success); }
+        .kpi-icon.amber  { background: var(--warning-soft); color: var(--warning); }
+        .kpi-icon.slate  { background: #F1F5F9;             color: var(--ink-secondary); }
+
+        /* =========================================================
+           FILTER TOOLBAR (Search + Category Pills)
+           ========================================================= */
+        .filter-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .search-field {
+            position: relative;
+            flex: 1 1 220px;
+            max-width: 280px;
+        }
+
+        .search-field i {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 0.82rem;
+            pointer-events: none;
+        }
+
+        .search-field input {
+            width: 100%;
+            padding: 0.38rem 0.75rem 0.38rem 2rem;
+            border: 1px solid var(--line-strong);
+            border-radius: var(--radius-sm);
+            background: var(--surface);
+            color: var(--ink);
+            font-size: 0.8rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .search-field input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+
+        .category-pills {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+
+        .cat-pill {
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink-secondary);
+            font-size: 0.74rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .cat-pill:hover {
+            border-color: var(--line-strong);
+            color: var(--ink);
+        }
+
+        .cat-pill.active {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: #fff;
+        }
+
+        /* =========================================================
+           COURSE GRID & CARDS
+           ========================================================= */
+        .courses-horizontal-container {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .course-card-horizontal {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-xs);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .course-card-horizontal:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+            border-color: var(--line-strong);
+        }
+
+        .course-card-accent-bar {
+            height: 3px;
+            width: 100%;
+            background: var(--accent);
+        }
+
+        .course-card-accent-bar.enrolled {
+            background: var(--success);
+        }
+
+        .course-card-horizontal-body {
+            padding: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 0.45rem;
+        }
+
+        .course-card-meta-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .course-card-horizontal-category {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            width: fit-content;
+        }
+
+        .course-card-horizontal-category::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .course-card-horizontal-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin: 0;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .course-card-excerpt {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin: 0;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .course-card-horizontal-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: var(--muted);
+            padding-top: 0.65rem;
+            border-top: 1px solid var(--line);
+            margin-top: auto;
+        }
+
+        .course-card-horizontal-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .course-card-horizontal-stat i {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .course-card-horizontal-stat strong {
+            color: var(--ink);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .course-card-horizontal-instructor {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+            color: var(--ink-secondary);
+            font-weight: 500;
+        }
+
+        .course-card-horizontal-instructor i {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .course-card-horizontal-progress {
+            width: 100%;
+            height: 6px;
+            background: #E2E8F0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .course-card-horizontal-progress-bar {
+            height: 100%;
+            background: var(--success);
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+
+        .course-card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.35rem;
+        }
+
+        .course-card-horizontal-button {
+            padding: 0.42rem 0.6rem;
+            font-size: 0.78rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            text-decoration: none;
+            width: 100%;
+        }
+
+        .btn-explore {
+            background: var(--surface);
+            border-color: var(--line-strong);
+            color: var(--ink-secondary);
+        }
+
+        .btn-explore:hover {
+            background: var(--surface-subtle);
+            border-color: var(--muted);
+            color: var(--ink);
+        }
+
+        .btn-continue {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .btn-continue:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: #fff;
+        }
+
+        .btn-enroll {
+            background: var(--success);
+            border-color: var(--success);
+            color: #fff;
+        }
+
+        .btn-enroll:hover {
+            background: var(--success-hover);
+            border-color: var(--success-hover);
+            color: #fff;
+        }
+
+        /* =========================================================
+           EMPTY STATE
+           ========================================================= */
+        .empty-state {
+            background: var(--surface);
+            border: 1px dashed var(--line-strong);
+            border-radius: var(--radius-md);
+            padding: 1.05rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .empty-state-body {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            min-width: 0;
+        }
+
+        .empty-state-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .empty-state-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin: 0 0 0.1rem;
+        }
+
+        .empty-state-text {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .no-results-banner {
+            display: none;
+            text-align: center;
+            padding: 2rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        /* =========================================================
+           COURSE DETAIL MODAL
+           ========================================================= */
+        .modal-course-dialog {
+            max-width: 580px;
+        }
+
+        .modal-content {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--line);
+            padding: 0.9rem 1.25rem;
+            background: var(--surface);
+        }
+
+        .modal-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: var(--ink);
+        }
+
+        .modal-body-course {
+            max-height: 70vh;
+            overflow-y: auto;
+            padding: 1.15rem 1.25rem;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--line);
+            padding: 0.75rem 1.25rem;
+            background: var(--surface-subtle);
+            gap: 0.5rem;
+        }
+
+        .cm-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .cm-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            margin: 0.35rem 0 0.25rem;
+            line-height: 1.25;
+        }
+
+        .cm-desc {
+            margin: 0;
+            font-size: 0.84rem;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .cm-instructor-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.65rem 0.35rem 0.4rem;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface-subtle);
+            flex-shrink: 0;
+        }
+
+        .cm-instructor-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.68rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+        }
+
+        .cm-instructor-name {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--ink);
+            white-space: nowrap;
+        }
+
+        .cm-stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            background: var(--surface-subtle);
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .cm-stat {
+            padding: 0.6rem 0.7rem;
+            border-right: 1px solid var(--line);
+            text-align: center;
+        }
+
+        .cm-stat:last-child {
+            border-right: none;
+        }
+
+        .cm-stat-label {
+            font-size: 0.66rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            display: block;
+        }
+
+        .cm-stat-value {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .cm-progress-box {
+            padding: 0.7rem 0.85rem;
+            border-radius: var(--radius-sm);
+            background: var(--success-soft);
+            border: 1px solid #99F6E4;
+            margin-bottom: 1rem;
+        }
+
+        .cm-curriculum-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.45rem;
+        }
+
+        .cm-curriculum-title {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .cm-lesson-list {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: var(--surface);
+        }
+
+        .cm-lesson-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            padding: 0.5rem 0.75rem;
+            border-bottom: 1px solid var(--line);
+            font-size: 0.8rem;
+        }
+
+        .cm-lesson-item:last-child {
+            border-bottom: none;
+        }
+
+        .cm-lesson-left {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            min-width: 0;
+        }
+
+        .cm-lesson-num {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--line);
+            color: var(--ink-secondary);
+            font-size: 0.68rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .cm-lesson-name {
+            color: var(--ink);
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cm-lesson-dur {
+            font-size: 0.72rem;
+            color: var(--muted);
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        @media (max-width: 575.98px) {
+            .cm-top {
+                flex-direction: column;
+            }
+            .cm-stats-bar {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .cm-stat:nth-child(2) {
+                border-right: none;
+            }
+            .cm-stat:nth-child(1),
+            .cm-stat:nth-child(2) {
+                border-bottom: 1px solid var(--line);
             }
         }
-        
+
+        /* Legacy compatibility helpers */
+        .progress {
+            height: 8px;
+            background-color: #E2E8F0;
+            border-radius: 999px;
+        }
+
+        .progress-bar {
+            background: var(--success);
+            border-radius: 999px;
+        }
+
+        /* =========================================================
+           RESPONSIVE
+           ========================================================= */
         @media (max-width: 1200px) {
             .courses-horizontal-container {
-                grid-template-columns: repeat(3, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
-        
-        @media (max-width: 768px) {
+
+        @media (max-width: 991.98px) {
+            .app-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .app-sidebar.open {
+                transform: translateX(0);
+                box-shadow: var(--shadow-md);
+            }
+
+            .app-main {
+                margin-left: 0;
+            }
+
+            .sidebar-toggle {
+                display: inline-flex;
+            }
+
+            .app-topbar {
+                padding: 0 1rem;
+            }
+
+            .main-container {
+                padding: 1.25rem 1rem 5.5rem;
+            }
+
+            .footer {
+                left: 0;
+                padding: 0.6rem 1rem;
+            }
+
+            .kpi-strip {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .kpi-item:nth-child(2) {
+                border-right: none;
+            }
+
+            .kpi-item:nth-child(1),
+            .kpi-item:nth-child(2) {
+                border-bottom: 1px solid var(--line);
+            }
+        }
+
+        @media (max-width: 575.98px) {
             .courses-horizontal-container {
                 grid-template-columns: 1fr;
-                gap: 1rem;
             }
-            
-            /* Mobile optimization for 768px and below */
-            .card {
-                border-radius: 8px;
+
+            .kpi-item {
+                padding: 1rem;
             }
-            
-            .section-header {
-                margin-bottom: 1.25rem;
-            }
-            
-            .section-header-icon {
-                font-size: 1.75rem;
-            }
-            
-            .section-header-text h2 {
-                font-size: 1.4rem;
-                margin-bottom: 0.25rem;
-            }
-            
-            .section-header-text p {
-                font-size: 0.85rem;
-            }
-            
-            .course-card-horizontal-title {
-                font-size: 0.95rem;
-            }
-            
-            .course-card-horizontal-button {
-                font-size: 0.8rem;
-                padding: 0.45rem 0.9rem !important;
-            }
-        }
-        
-        /* Extra Small Phones - Single Column */
-        @media (max-width: 374px) {
-            .courses-horizontal-container {
-                grid-template-columns: 1fr;
-                gap: 1rem;
-            }
-            
-            .course-card-horizontal {
-                border-radius: 10px;
-            }
-            
-            .course-card-horizontal-body {
-                padding: 0.6rem !important;
-            }
-            
-            .course-card-horizontal-title {
-                font-size: 0.8rem !important;
-                margin-bottom: 0.3rem !important;
-                line-height: 1.2 !important;
-            }
-            
-            .course-card-horizontal-category {
-                font-size: 0.6rem !important;
-                padding: 0.2rem 0.4rem !important;
-                margin-bottom: 0.3rem !important;
-            }
-            
-            .course-card-horizontal-info {
-                gap: 0.5rem !important;
-                margin-bottom: 0.3rem !important;
-                font-size: 0.7rem !important;
-            }
-            
-            .course-card-horizontal-stat {
-                font-size: 0.65rem !important;
-            }
-            
-            .course-card-horizontal-instructor {
-                font-size: 0.7rem !important;
-                margin-bottom: 0.3rem !important;
-            }
-            
-            .course-card-horizontal-button {
-                padding: 0.35rem 0.5rem !important;
-                font-size: 0.65rem !important;
-                margin-bottom: 0.2rem !important;
-                gap: 0.3rem !important;
-            }
-            
-            .course-card-horizontal-button:last-of-type {
-                margin-bottom: 0 !important;
-            }
-            
-            /* Reduce gap between buttons on mobile */
-            .course-card-button-grid {
-                gap: 0.3rem !important;
-            }
-        }
-        
-        /* Small Phones - Two Column */
-        @media (min-width: 375px) and (max-width: 480px) {
-            .courses-horizontal-container {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 0.6rem;
-            }
-            
-            .course-card-horizontal {
-                border-radius: 10px;
-            }
-            
-            .course-card-horizontal-body {
-                padding: 0.6rem !important;
-            }
-            
-            .course-card-horizontal-title {
-                font-size: 0.78rem !important;
-                margin-bottom: 0.3rem !important;
-                line-height: 1.2 !important;
-            }
-            
-            .course-card-horizontal-category {
-                font-size: 0.6rem !important;
-                padding: 0.2rem 0.4rem !important;
-                margin-bottom: 0.35rem !important;
-            }
-            
-            .course-card-horizontal-info {
-                gap: 0.4rem !important;
-                margin-bottom: 0.3rem !important;
-                font-size: 0.7rem !important;
-            }
-            
-            .course-card-horizontal-stat {
-                font-size: 0.65rem !important;
-            }
-            
-            .course-card-horizontal-instructor {
-                font-size: 0.7rem !important;
-                margin-bottom: 0.3rem !important;
-            }
-            
-            .course-card-horizontal-button {
-                padding: 0.35rem 0.5rem !important;
-                font-size: 0.65rem !important;
-                margin-bottom: 0.2rem !important;
-                gap: 0.3rem !important;
-            }
-            
-            .course-card-horizontal-button:last-of-type {
-                margin-bottom: 0 !important;
-            }
-            
-            .section-header {
-                margin-bottom: 1rem !important;
-            }
-            
-            .section-header-icon {
-                font-size: 1.5rem !important;
-            }
-            
-            .section-header-text h2 {
-                font-size: 1.3rem !important;
-                margin-bottom: 0.3rem !important;
-            }
-            
-            .section-header-text p {
-                font-size: 0.8rem !important;
-            }
-            
-            /* Quick Stats optimized for mobile - 1x2 grid */
-            .row.mb-4 > .col-md-3 {
-                flex: 0 0 calc(50% - 0.375rem);
-                margin-bottom: 0.75rem;
-                max-width: calc(50% - 0.375rem);
-            }
-            
-            .row.mb-4 > .col-md-3 .card {
-                margin-bottom: 0;
-            }
-            
-            .row.mb-4 > .col-md-3 .card-body {
-                padding: 0.6rem !important;
-            }
-            
-            .row.mb-4 > .col-md-3 .card-body i {
-                font-size: 1.2rem !important;
-            }
-            
-            .row.mb-4 > .col-md-3 .card-body h3 {
-                font-size: 1.1rem !important;
-                margin-top: 0.4rem !important;
-                margin-bottom: 0.2rem !important;
-            }
-            
-            .row.mb-4 > .col-md-3 .card-body p {
-                font-size: 0.65rem !important;
-                margin-bottom: 0 !important;
-                line-height: 1.2;
-            }
-            
-            /* Mobile-optimized logout dropdown */
-            .dropdown-toggle {
-                font-size: 0.8rem !important;
-                padding: 0.4rem 0.6rem !important;
-            }
-            
-            .dropdown-menu {
-                font-size: 0.75rem !important;
-                padding: 0.2rem 0 !important;
-                min-width: auto !important;
-                width: 120px !important;
-                right: 0 !important;
-            }
-            
-            .dropdown-item {
-                padding: 0.4rem 0.8rem !important;
-            }
-            
-            .dropdown-item-text {
-                font-size: 0.65rem !important;
-            }
-            
-            .dropdown-divider {
-                margin: 0.15rem 0 !important;
-            }
-            
-            /* Reduce gap between buttons on mobile */
-            .course-card-button-grid {
-                gap: 0.3rem !important;
-            }
-        }
-        
-        /* Touch-friendly enhancements without breaking layout */
-        @media (max-width: 768px) {
-            h1 {
+
+            .kpi-value {
                 font-size: 1.5rem;
             }
-        }
-        
-        @media (max-width: 576px) {
-            h1 {
-                font-size: 1.2rem;
+
+            .course-modal-info-grid {
+                grid-template-columns: 1fr;
             }
-            
-            .main-container {
-                padding: 0.75rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
             }
         }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Navigation Bar -->
-    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="{% if session.user_id %}{{ url_for('dashboard') }}{% else %}{{ url_for('login') }}{% endif %}">
-                <i class="bi bi-book-fill"></i> E-Learning Platform
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar" id="appSidebar" aria-label="Main navigation">
+            <a class="sidebar-brand" href="{% if session.user_id %}{{ url_for('dashboard') }}{% else %}{{ url_for('login') }}{% endif %}">
+                <span class="sidebar-brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+                <span>LearnHub</span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    {% if session.user_id %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('dashboard') }}">
-                                <i class="bi bi-speedometer2"></i> Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('view_courses') }}">
-                                <i class="bi bi-collection"></i> Courses
-                            </a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                                <i class="bi bi-person-circle"></i> {{ session.username }}
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><span class="dropdown-item-text"><small class="text-muted">{{ session.role.capitalize() }}</small></span></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <a class="dropdown-item" href="{{ url_for('logout') }}">
-                                        <i class="bi bi-box-arrow-right"></i> Logout
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('login') }}">
-                                <i class="bi bi-box-arrow-in-right"></i> Login
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url_for('register') }}">
-                                <i class="bi bi-person-plus"></i> Register
-                            </a>
-                        </li>
-                    {% endif %}
-                </ul>
-            </div>
-        </div>
-    </nav>
 
-    <!-- Main Content -->
-    <div class="main-container">
-        <div class="container">
-            <!-- Back Button (if provided) -->
-            {% if back_button %}
-            <div class="mb-3">
-                <a href="{{ back_button.url }}" class="btn btn-outline-secondary btn-sm">
-                    <i class="bi bi-arrow-left"></i> {{ back_button.label }}
+            <nav class="sidebar-nav-section">
+                <div class="sidebar-section-label">Workspace</div>
+                {% if session.user_id %}
+                    <a class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+                        <i class="bi bi-grid-1x2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a class="sidebar-link {% if request.endpoint in ['view_courses', 'view_course', 'view_lesson'] %}active{% endif %}" href="{{ url_for('view_courses') }}">
+                        <i class="bi bi-collection"></i>
+                        <span>{% if session.role == 'instructor' %}My courses{% else %}Browse courses{% endif %}</span>
+                    </a>
+                    <a class="sidebar-link {% if request.endpoint == 'profile' %}active{% endif %}" href="{{ url_for('profile') }}">
+                        <i class="bi bi-person"></i>
+                        <span>Profile</span>
+                    </a>
+
+                    {% if session.role == 'student' %}
+                        <div class="sidebar-section-label mt-3">Learning</div>
+                        <a class="sidebar-link {% if request.endpoint == 'my_certificates' %}active{% endif %}" href="{{ url_for('my_certificates') }}">
+                            <i class="bi bi-award"></i>
+                            <span>My certificates</span>
+                        </a>
+                        <a class="sidebar-link {% if request.endpoint == 'learning_activity' %}active{% endif %}" href="{{ url_for('learning_activity') }}">
+                            <i class="bi bi-calendar3"></i>
+                            <span>Activity</span>
+                        </a>
+                        <a class="sidebar-link {% if request.endpoint == 'saved_courses' %}active{% endif %}" href="{{ url_for('saved_courses') }}">
+                            <i class="bi bi-bookmark"></i>
+                            <span>Saved</span>
+                        </a>
+                        <a class="sidebar-link {% if request.endpoint == 'announcements_page' %}active{% endif %}" href="{{ url_for('announcements_page') }}">
+                            <i class="bi bi-megaphone"></i>
+                            <span>Announcements</span>
+                        </a>
+                    {% else %}
+                        <div class="sidebar-section-label mt-3">Teaching</div>
+                        <a class="sidebar-link {% if request.endpoint == 'instructor_students' %}active{% endif %}" href="{{ url_for('instructor_students') }}">
+                            <i class="bi bi-people"></i>
+                            <span>My students</span>
+                        </a>
+                        <a class="sidebar-link {% if request.endpoint == 'announcements_page' %}active{% endif %}" href="{{ url_for('announcements_page') }}">
+                            <i class="bi bi-megaphone"></i>
+                            <span>Announcements</span>
+                        </a>
+                        <a class="sidebar-link {% if request.endpoint == 'course_analytics' %}active{% endif %}" href="{{ url_for('course_analytics') }}">
+                            <i class="bi bi-bar-chart"></i>
+                            <span>Analytics</span>
+                        </a>
+                        <a class="sidebar-link {% if request.endpoint == 'completion_rates' %}active{% endif %}" href="{{ url_for('completion_rates') }}">
+                            <i class="bi bi-check2-square"></i>
+                            <span>Completion rates</span>
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a class="sidebar-link" href="{{ url_for('login') }}">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span>Sign in</span>
+                    </a>
+                    <a class="sidebar-link" href="{{ url_for('register') }}">
+                        <i class="bi bi-person-plus"></i>
+                        <span>Create account</span>
+                    </a>
+                {% endif %}
+            </nav>
+
+            {% if session.user_id %}
+            <div class="sidebar-footer">
+                <a class="sidebar-user text-decoration-none" href="{{ url_for('profile') }}" title="View profile">
+                    <span class="user-avatar">{{ (session.username or 'U')[:1] }}</span>
+                    <div class="sidebar-user-meta">
+                        <div class="sidebar-user-name">{{ session.username }}</div>
+                        <div class="sidebar-user-role">{{ session.role }}</div>
+                    </div>
+                </a>
+                <a class="sidebar-logout" href="{{ url_for('logout') }}">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Sign out</span>
                 </a>
             </div>
             {% endif %}
+        </aside>
 
-            {% block content %}{% endblock %}
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- Main Column -->
+        <div class="app-main">
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="topbar-crumb">
+                        {% block breadcrumb %}
+                            E-Learning Platform
+                        {% endblock %}
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    {% if session.user_id %}
+                        {% if session.role == 'student' and nav_streak > 0 %}
+                            <span class="streak-pill" title="Consecutive days with a completed lesson">
+                                <i class="bi bi-fire"></i>
+                                {{ nav_streak }}-day streak
+                            </span>
+                        {% endif %}
+
+                        <!-- Notifications Dropdown -->
+                        <div class="dropdown">
+                            <button type="button" class="notif-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                                <i class="bi bi-bell"></i>
+                                {% if nav_unread_count > 0 %}
+                                    <span class="notif-badge">{{ nav_unread_count if nav_unread_count < 10 else '9+' }}</span>
+                                {% endif %}
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end notif-menu">
+                                <div class="notif-header">
+                                    <strong>Notifications</strong>
+                                    {% if nav_unread_count > 0 %}
+                                        <form method="POST" action="{{ url_for('mark_notifications_read') }}" style="margin: 0;">
+                                            <button type="submit" class="notif-mark-btn">Mark all read</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                                <div class="notif-list">
+                                    {% if nav_notifications %}
+                                        {% for n in nav_notifications %}
+                                            <a href="{{ url_for('open_notification', notif_id=n.id) }}" class="notif-item {% if not n.is_read %}unread{% endif %}">
+                                                <span class="notif-icon {{ n.notif_type }}">
+                                                    {% if n.notif_type == 'announcement' %}
+                                                        <i class="bi bi-megaphone"></i>
+                                                    {% elif n.notif_type == 'certificate' %}
+                                                        <i class="bi bi-award"></i>
+                                                    {% elif n.notif_type == 'lesson' %}
+                                                        <i class="bi bi-journal-plus"></i>
+                                                    {% else %}
+                                                        <i class="bi bi-info-circle"></i>
+                                                    {% endif %}
+                                                </span>
+                                                <div style="min-width: 0;">
+                                                    <div class="notif-title">{{ n.title }}</div>
+                                                    <div class="notif-msg">{{ n.message }}</div>
+                                                    <div class="notif-time">{{ n.created_at.strftime('%b %d · %H:%M') }}</div>
+                                                </div>
+                                            </a>
+                                        {% endfor %}
+                                    {% else %}
+                                        <div class="notif-empty">
+                                            <i class="bi bi-bell-slash d-block mb-1" style="font-size: 1.15rem;"></i>
+                                            You're all caught up.
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <span class="topbar-role-pill">
+                            <span class="topbar-role-dot"></span>
+                            {{ session.role }}
+                        </span>
+                    {% endif %}
+                </div>
+            </header>
+
+            <main class="main-container">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-stack" role="status" aria-live="polite">
+                            {% for category, message in messages %}
+                                <div class="flash-alert flash-{{ category if category in ['success', 'danger', 'warning', 'info'] else 'info' }} alert-dismissible fade show">
+                                    <span>{{ message }}</span>
+                                    <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Dismiss"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- Back Button (if provided) -->
+                {% if back_button %}
+                    <a href="{{ back_button.url }}" class="back-link">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>{{ back_button.label }}</span>
+                    </a>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="footer">
+                <p>&copy; 2025&ndash;2026 <strong>LearnHub</strong> E-Learning Platform.</p>
+                <p>Built for focused study and instruction.</p>
+            </footer>
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container-fluid">
-            <p>&copy; 2025-2026 E-Learning Platform. All rights reserved.</p>
-        </div>
-    </footer>
-
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            var toggle = document.getElementById('sidebarToggle');
+            var sidebar = document.getElementById('appSidebar');
+            var backdrop = document.getElementById('sidebarBackdrop');
+
+            function closeSidebar() {
+                if (sidebar) sidebar.classList.remove('open');
+                if (backdrop) backdrop.classList.remove('show');
+            }
+
+            if (toggle && sidebar && backdrop) {
+                toggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('open');
+                    backdrop.classList.toggle('show');
+                });
+                backdrop.addEventListener('click', closeSidebar);
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') closeSidebar();
+                });
+            }
+
+            // Per-tab session isolation (each browser tab gets its own opaque _tab slot)
+            var params = new URLSearchParams(window.location.search);
+            var tabId = params.get('_tab');
+            if (!tabId || !/^[a-f0-9]{12}$/.test(tabId)) {
+                tabId = sessionStorage.getItem('lh_tab_id');
+                if (!tabId || !/^[a-f0-9]{12}$/.test(tabId)) {
+                    var bytes = new Uint8Array(6);
+                    crypto.getRandomValues(bytes);
+                    tabId = Array.from(bytes, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+                    sessionStorage.setItem('lh_tab_id', tabId);
+                }
+                params.set('_tab', tabId);
+                window.history.replaceState(null, '', window.location.pathname + '?' + params.toString() + window.location.hash);
+            } else {
+                sessionStorage.setItem('lh_tab_id', tabId);
+            }
+
+            function stampFormsAndLinks() {
+                document.querySelectorAll('form').forEach(function (form) {
+                    if (!form.querySelector('input[name="_tab"]')) {
+                        var input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = '_tab';
+                        input.value = tabId;
+                        form.appendChild(input);
+                    }
+                });
+                document.querySelectorAll('a[href]').forEach(function (a) {
+                    var href = a.getAttribute('href');
+                    if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('javascript:')) return;
+                    try {
+                        var u = new URL(href, window.location.origin);
+                        if (u.origin === window.location.origin && !u.searchParams.has('_tab')) {
+                            u.searchParams.set('_tab', tabId);
+                            a.setAttribute('href', u.pathname + u.search + u.hash);
+                        }
+                    } catch (err) {}
+                });
+            }
+            // Auto-dismiss floating flash toasts after 3.5s
+            document.querySelectorAll('.flash-stack .flash-alert').forEach(function (el) {
+                setTimeout(function () {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateX(12px)';
+                    setTimeout(function () { el.remove(); }, 260);
+                }, 3500);
+            });
+            stampFormsAndLinks();
+        })();
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

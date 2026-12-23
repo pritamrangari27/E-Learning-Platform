@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Courses - LearnHub{% endblock %}
+
+{% block breadcrumb %}
+    <div style="line-height: 1.2;">
+        <div style="font-size: 0.9rem; font-weight: 700; color: var(--ink);">Saved courses</div>
+        <div style="font-size: 0.72rem; color: var(--muted); font-weight: 400;">Courses you've bookmarked to revisit or enroll in later.</div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-2">
+    <span class="topbar-role-pill">
+        <i class="bi bi-bookmark-fill text-primary"></i>
+        {{ bookmarks|length }} saved
+    </span>
+</div>
+
+{% if bookmarks %}
+    <div class="courses-horizontal-container">
+        {% for bm in bookmarks %}
+            {% set course = bm.course %}
+            <article class="course-card-horizontal">
+                <div class="course-card-accent-bar {% if course.id in enrolled_course_ids %}enrolled{% endif %}"></div>
+                <div class="course-card-horizontal-body">
+                    <div class="course-card-meta-top">
+                        <span class="course-card-horizontal-category">{{ course.category or 'General' }}</span>
+                        <form method="POST" action="{{ url_for('toggle_bookmark', course_id=course.id) }}" style="margin: 0;">
+                            <button type="submit" class="btn btn-link p-0 text-muted" title="Remove bookmark" aria-label="Remove bookmark">
+                                <i class="bi bi-bookmark-fill text-primary"></i>
+                            </button>
+                        </form>
+                    </div>
+                    <h3 class="course-card-horizontal-title">{{ course.title }}</h3>
+                    {% if course.description %}
+                        <p class="course-card-excerpt">{{ course.description }}</p>
+                    {% endif %}
+                    <div class="course-card-horizontal-instructor">
+                        <i class="bi bi-person"></i>
+                        <span>{{ course.instructor.full_name }}</span>
+                    </div>
+                    <div class="course-card-horizontal-info">
+                        <span class="course-card-horizontal-stat">
+                            <i class="bi bi-people"></i>
+                            <strong>{{ course.enrollments|length }}</strong> students
+                        </span>
+                        <span class="course-card-horizontal-stat">
+                            <i class="bi bi-file-text"></i>
+                            <strong>{{ course.lessons|length }}</strong> lessons
+                        </span>
+                    </div>
+                    <div class="course-card-actions" {% if course.id not in enrolled_course_ids and session.role != 'student' %}style="grid-template-columns: 1fr;"{% endif %}>
+                        <a href="{{ url_for('view_course', course_id=course.id) }}" class="course-card-horizontal-button btn-explore">
+                            Open
+                        </a>
+                        {% if course.id in enrolled_course_ids %}
+                            <a href="{{ url_for('view_course', course_id=course.id) }}" class="course-card-horizontal-button btn-continue">
+                                <i class="bi bi-play-fill"></i> Continue
+                            </a>
+                        {% elif session.role == 'student' %}
+                            <form method="POST" action="{{ url_for('enroll', course_id=course.id) }}" style="display: contents;">
+                                <button type="submit" class="course-card-horizontal-button btn-enroll">
+                                    <i class="bi bi-plus-lg"></i> Enroll
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-body">
+            <span class="empty-state-icon"><i class="bi bi-bookmark"></i></span>
+            <div>
+                <h3 class="empty-state-title">No saved courses yet</h3>
+                <p class="empty-state-text">Open any course and click the bookmark icon to save it here for later.</p>
+            </div>
+        </div>
+        <a href="{{ url_for('view_courses') }}" class="btn btn-primary btn-sm px-3">
+            Browse courses <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

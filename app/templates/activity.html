@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}Study Activity - LearnHub{% endblock %}
+
+{% block breadcrumb %}
+    <div style="line-height: 1.2;">
+        <div style="font-size: 0.9rem; font-weight: 700; color: var(--ink);">Study activity</div>
+        <div style="font-size: 0.72rem; color: var(--muted); font-weight: 400;">Track your daily learning streak and 12-week study calendar.</div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .act-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xs);
+        padding: 1rem 1.15rem;
+        margin-bottom: 1rem;
+    }
+
+    .act-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.75rem;
+    }
+
+    .act-card-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.94rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 0;
+    }
+
+    .act-card-sub {
+        font-size: 0.74rem;
+        color: var(--muted);
+        margin: 0.1rem 0 0;
+    }
+
+    .hm-grid-wrap {
+        overflow-x: auto;
+        padding-bottom: 2px;
+    }
+
+    .hm-grid {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-rows: repeat(7, 13px);
+        gap: 4px;
+        width: max-content;
+    }
+
+    .hm-cell {
+        width: 13px;
+        height: 13px;
+        border-radius: 3px;
+        background: #EBEDF0;
+    }
+
+    .hm-cell.lvl-1 { background: #99F6E4; }
+    .hm-cell.lvl-2 { background: #2DD4BF; }
+    .hm-cell.lvl-3 { background: #0D9488; }
+    .hm-cell.lvl-4 { background: #0F766E; }
+
+    .hm-legend {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.68rem;
+        color: var(--muted);
+        margin-top: 0.55rem;
+    }
+
+    /* GitHub-style Achievement Badges Grid */
+    .ab-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    .ab-card {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.7rem 0.85rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ab-card:hover {
+        transform: translateY(-1px);
+        border-color: var(--line-strong);
+    }
+
+    .ab-card.locked {
+        opacity: 0.52;
+        filter: grayscale(1);
+        background: var(--surface-subtle);
+    }
+
+    .ab-medallion {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+        border: 2px solid currentColor;
+    }
+
+    .ab-name {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.2;
+    }
+
+    .ab-desc {
+        font-size: 0.72rem;
+        color: var(--muted);
+        line-height: 1.25;
+        margin-top: 0.1rem;
+    }
+
+    .ab-status {
+        margin-left: auto;
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 0.14rem 0.48rem;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .ab-status.done {
+        background: var(--success-soft);
+        color: var(--success);
+    }
+
+    .ab-status.todo {
+        background: #F1F5F9;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 991.98px) {
+        .ab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+        .ab-grid { grid-template-columns: 1fr; }
+    }
+
+    .tl-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tl-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .tl-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .tl-left {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-width: 0;
+    }
+
+    .tl-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--success-soft);
+        color: var(--success);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+    }
+
+    .tl-lesson {
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--ink);
+        text-decoration: none;
+        display: block;
+        line-height: 1.25;
+    }
+
+    .tl-lesson:hover {
+        color: var(--accent);
+    }
+
+    .tl-course {
+        font-size: 0.74rem;
+        color: var(--muted);
+    }
+
+    .tl-course a {
+        color: var(--muted);
+        text-decoration: none;
+    }
+
+    .tl-course a:hover {
+        color: var(--accent);
+        text-decoration: underline;
+    }
+
+    .tl-right {
+        text-align: right;
+        flex-shrink: 0;
+        font-size: 0.72rem;
+        color: var(--muted);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="kpi-strip" aria-label="Streak metrics">
+    <div class="kpi-item">
+        <div>
+            <div class="kpi-label">Current streak</div>
+            <div class="kpi-value">{{ current_streak }}d</div>
+        </div>
+        <span class="kpi-icon amber"><i class="bi bi-fire"></i></span>
+    </div>
+    <div class="kpi-item">
+        <div>
+            <div class="kpi-label">Best streak</div>
+            <div class="kpi-value">{{ longest_streak }}d</div>
+        </div>
+        <span class="kpi-icon blue"><i class="bi bi-trophy"></i></span>
+    </div>
+    <div class="kpi-item">
+        <div>
+            <div class="kpi-label">Active days</div>
+            <div class="kpi-value">{{ active_days }}</div>
+        </div>
+        <span class="kpi-icon teal"><i class="bi bi-calendar-check"></i></span>
+    </div>
+    <div class="kpi-item">
+        <div>
+            <div class="kpi-label">Lessons done</div>
+            <div class="kpi-value">{{ total_completed }}</div>
+        </div>
+        <span class="kpi-icon slate"><i class="bi bi-journal-check"></i></span>
+    </div>
+</section>
+
+<!-- 12-week Heatmap -->
+<section class="act-card">
+    <div class="act-card-header">
+        <div>
+            <h2 class="act-card-title">Learning calendar</h2>
+            <p class="act-card-sub">Daily lesson completions over the last 12 weeks</p>
+        </div>
+        <span class="hm-legend" style="margin-top: 0;">
+            <span>Less</span>
+            <span class="hm-cell"></span>
+            <span class="hm-cell lvl-1"></span>
+            <span class="hm-cell lvl-2"></span>
+            <span class="hm-cell lvl-3"></span>
+            <span class="hm-cell lvl-4"></span>
+            <span>More</span>
+        </span>
+    </div>
+    <div class="hm-grid-wrap">
+        <div class="hm-grid">
+            {% for day in heatmap_days %}
+                <span class="hm-cell {% if day.level > 0 %}lvl-{{ day.level }}{% endif %}"
+                      title="{{ day.label }}: {{ day.count }} lesson{% if day.count != 1 %}s{% endif %} completed"></span>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- GitHub-style Achievement Badges -->
+<section class="act-card" style="margin-bottom: 0;">
+    <div class="act-card-header">
+        <div>
+            <h2 class="act-card-title">Achievements</h2>
+            <p class="act-card-sub">Earn badges as you complete lessons, courses, and study streaks</p>
+        </div>
+        <span class="topbar-role-pill">
+            <i class="bi bi-award text-success"></i>
+            {{ badges_unlocked }} / {{ badges|length }} earned
+        </span>
+    </div>
+    <div class="ab-grid">
+        {% for b in badges %}
+            <div class="ab-card {% if not b.unlocked %}locked{% endif %}">
+                <span class="ab-medallion" style="background: {{ b.bg }}; color: {{ b.color }};">
+                    <i class="bi {{ b.icon }}"></i>
+                </span>
+                <div style="min-width: 0;">
+                    <div class="ab-name">{{ b.name }}</div>
+                    <div class="ab-desc">{{ b.desc }}</div>
+                </div>
+                <span class="ab-status {% if b.unlocked %}done{% else %}todo{% endif %}">
+                    {% if b.unlocked %}Earned{% else %}{{ b.progress }}{% endif %}
+                </span>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

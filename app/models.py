@@ -24,6 +24,7 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     full_name = db.Column(db.String(120), nullable=False)
     role = db.Column(db.String(20), nullable=False, default='student')  # 'student' or 'instructor'
+    bio = db.Column(db.Text, nullable=True, default='')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
@@ -142,3 +143,61 @@ class Lesson(db.Model):
     
     def __repr__(self):
         return f'<Lesson {self.title}>'
+
+
+class Notification(db.Model):
+    """
+    In-app notification for students and instructors
+    """
+    __tablename__ = 'notifications'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    title = db.Column(db.String(160), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    notif_type = db.Column(db.String(30), nullable=False, default='info')  # 'lesson', 'announcement', 'certificate', 'info'
+    link_url = db.Column(db.String(255), nullable=True)
+    is_read = db.Column(db.Boolean, default=False, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def __repr__(self):
+        return f'<Notification {self.id} User:{self.user_id}>'
+
+
+class Announcement(db.Model):
+    """
+    Course announcement broadcast by an instructor to enrolled students
+    """
+    __tablename__ = 'announcements'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), nullable=False, index=True)
+    instructor_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    title = db.Column(db.String(160), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    instructor = db.relationship('User', foreign_keys=[instructor_id])
+    course = db.relationship('Course', backref=db.backref('announcements', lazy=True, cascade='all, delete-orphan'))
+    
+    def __repr__(self):
+        return f'<Announcement {self.id} Course:{self.course_id}>'
+
+
+class CourseBookmark(db.Model):
+    """
+    Saved / bookmarked course for a user
+    """
+    __tablename__ = 'course_bookmarks'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    __table_args__ = (db.UniqueConstraint('user_id', 'course_id', name='unique_course_bookmark'),)
+    
+    course = db.relationship('Course', backref=db.backref('bookmarks', lazy=True, cascade='all, delete-orphan'))
+    
+    def __repr__(self):
+        return f'<CourseBookmark User:{self.user_id} Course:{self.course_id}>'

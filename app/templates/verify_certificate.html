@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Certificate &ndash; LearnHub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --canvas: #F4F6F9;
+            --surface: #FFFFFF;
+            --surface-subtle: #F8FAFC;
+            --ink: #0F172A;
+            --muted: #64748B;
+            --line: #E2E8F0;
+            --line-strong: #CBD5E1;
+            --accent: #1D4ED8;
+            --accent-hover: #1E40AF;
+            --accent-soft: #EFF6FF;
+            --success: #0F766E;
+            --success-soft: #F0FDFA;
+            --danger: #DC2626;
+        }
+
+        body {
+            background: var(--canvas);
+            color: var(--ink);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        .v-nav {
+            height: 56px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+        }
+
+        .v-nav-inner {
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .v-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            color: var(--ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .v-brand-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .v-main {
+            flex: 1;
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem 3rem;
+        }
+
+        .v-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .v-accent-bar {
+            height: 4px;
+            background: var(--accent);
+        }
+
+        .v-accent-bar.valid {
+            background: var(--success);
+        }
+
+        .v-accent-bar.invalid {
+            background: var(--danger);
+        }
+
+        .v-card-body {
+            padding: 1.5rem;
+        }
+
+        .v-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.28rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.85rem;
+        }
+
+        .v-status-pill.valid {
+            background: var(--success-soft);
+            border: 1px solid #99F6E4;
+            color: var(--success);
+        }
+
+        .v-status-pill.invalid {
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            color: var(--danger);
+        }
+
+        .v-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .v-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.85rem;
+            margin-top: 1.15rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--line);
+        }
+
+        .v-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 0.15rem;
+        }
+
+        .v-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .v-qr-panel {
+            text-align: center;
+            padding: 0.65rem;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--surface-subtle);
+        }
+
+        .v-qr-panel img {
+            width: 112px;
+            height: 112px;
+            display: block;
+            background: #fff;
+            border-radius: 6px;
+            padding: 4px;
+            border: 1px solid var(--line);
+        }
+
+        .v-qr-caption {
+            font-size: 0.64rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            margin-top: 0.35rem;
+        }
+
+        .v-id-chip {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--ink);
+            background: var(--surface-subtle);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 0.25rem 0.6rem;
+            display: inline-block;
+        }
+
+        @media (max-width: 600px) {
+            .v-grid {
+                grid-template-columns: 1fr;
+            }
+            .v-detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="v-nav">
+        <div class="v-nav-inner">
+            <a href="/" class="v-brand">
+                <span class="v-brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+                <span>LearnHub</span>
+            </a>
+            <a href="{% if session.user_id %}{{ url_for('dashboard') }}{% else %}/{% endif %}" class="btn btn-outline-secondary btn-sm">
+                {% if session.user_id %}Dashboard{% else %}Home{% endif %}
+            </a>
+        </div>
+    </header>
+
+    <main class="v-main">
+        <!-- Lookup Form -->
+        <section class="v-card">
+            <div class="v-accent-bar"></div>
+            <div class="v-card-body">
+                <h1 class="h5 fw-bold mb-1">Certificate verification</h1>
+                <p class="text-muted small mb-3">Enter a LearnHub Certificate ID (for example <code>LH-2026-C001-U003</code>) to verify its authenticity.</p>
+                <form method="GET" action="{{ url_for('verify_lookup') }}" class="d-flex gap-2">
+                    <input type="text" name="id" class="form-control" value="{{ query }}" placeholder="LH-2026-C001-U003" required style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
+                    <button type="submit" class="btn btn-primary px-4">Verify</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Result -->
+        {% if searched %}
+            {% if cert %}
+                <section class="v-card">
+                    <div class="v-accent-bar valid"></div>
+                    <div class="v-card-body">
+                        <span class="v-status-pill valid">
+                            <i class="bi bi-patch-check-fill"></i> Verified certificate
+                        </span>
+
+                        <div class="v-grid">
+                            <div>
+                                <div class="v-label">Awarded to</div>
+                                <h2 class="h4 fw-bold mb-2">{{ cert.user.full_name }}</h2>
+                                <div class="v-label">Course completed</div>
+                                <div class="fw-bold mb-2" style="color: var(--accent); font-size: 1.08rem;">{{ cert.course.title }}</div>
+                                <span class="v-id-chip">{{ cert.certificate_id }}</span>
+                            </div>
+
+                            <div class="v-qr-panel">
+                                <img src="{{ url_for('certificate_qr', cert_id=cert.certificate_id) }}" alt="Verification QR code">
+                                <div class="v-qr-caption">Scan to verify</div>
+                            </div>
+                        </div>
+
+                        <div class="v-detail-grid">
+                            <div>
+                                <span class="v-label">Course instructor</span>
+                                <span class="v-value">{{ cert.course.instructor.full_name }}</span>
+                            </div>
+                            <div>
+                                <span class="v-label">Date completed</span>
+                                <span class="v-value">{{ cert.completed_date.strftime('%B %d, %Y') }}</span>
+                            </div>
+                            <div>
+                                <span class="v-label">Category</span>
+                                <span class="v-value">{{ cert.course.category or 'General' }}</span>
+                            </div>
+                            <div>
+                                <span class="v-label">Coursework</span>
+                                <span class="v-value">
+                                    {{ cert.total_lessons }} lesson{% if cert.total_lessons != 1 %}s{% endif %}
+                                    {% if cert.total_minutes > 0 %}
+                                        &middot; {% if cert.total_minutes >= 60 %}{{ cert.total_minutes // 60 }}h {{ cert.total_minutes % 60 }}m{% else %}{{ cert.total_minutes }} min{% endif %}
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            {% else %}
+                <section class="v-card">
+                    <div class="v-accent-bar invalid"></div>
+                    <div class="v-card-body">
+                        <span class="v-status-pill invalid">
+                            <i class="bi bi-x-circle-fill"></i> Not found
+                        </span>
+                        <h2 class="h5 fw-bold mb-1">We couldn't verify this certificate ID</h2>
+                        <p class="text-muted small mb-0">
+                            No completed course record matches <code>{{ query }}</code>. Double-check the ID and try again.
+                        </p>
+                    </div>
+                </section>
+            {% endif %}
+        {% endif %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}My Certificates - LearnHub{% endblock %}
+
+{% block breadcrumb %}
+    <div style="line-height: 1.2;">
+        <div style="font-size: 0.9rem; font-weight: 700; color: var(--ink);">My certificates</div>
+        <div style="font-size: 0.72rem; color: var(--muted); font-weight: 400;">Preview and download PDF certificates for every course you've completed.</div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cert-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .cert-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xs);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cert-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .cert-mini-preview {
+        padding: 1rem 1.1rem;
+        background:
+            radial-gradient(circle at top left, rgba(29, 78, 216, 0.06), transparent 45%),
+            radial-gradient(circle at bottom right, rgba(15, 118, 110, 0.08), transparent 45%),
+            var(--surface-subtle);
+        border-bottom: 1px solid var(--line);
+        text-align: center;
+        position: relative;
+    }
+
+    .cert-mini-frame {
+        border: 1.5px solid var(--ink);
+        padding: 0.85rem 0.75rem;
+        background: var(--surface);
+        position: relative;
+    }
+
+    .cert-mini-seal {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--success);
+        color: #fff;
+        font-size: 0.85rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .cert-mini-eyebrow {
+        font-size: 0.58rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: 0.2rem;
+    }
+
+    .cert-mini-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: var(--ink);
+        line-height: 1.25;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .cert-card-body {
+        padding: 0.85rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        flex: 1;
+    }
+
+    .cert-meta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-size: 0.74rem;
+        color: var(--muted);
+    }
+
+    .cert-id-chip {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.68rem;
+        color: var(--ink-secondary);
+        background: var(--surface-subtle);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 0.18rem 0.45rem;
+        width: fit-content;
+    }
+
+    .cert-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.45rem;
+        margin-top: auto;
+        padding-top: 0.35rem;
+    }
+
+    @media (max-width: 1100px) {
+        .cert-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+        .cert-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-2">
+    <span class="topbar-role-pill">
+        <i class="bi bi-award text-success"></i>
+        {{ certificates|length }} earned
+    </span>
+</div>
+
+{% if certificates %}
+    <div class="cert-grid">
+        {% for cert in certificates %}
+            <article class="cert-card">
+                <div class="cert-mini-preview">
+                    <div class="cert-mini-frame">
+                        <span class="cert-mini-seal"><i class="bi bi-patch-check-fill"></i></span>
+                        <div class="cert-mini-eyebrow">Certificate of completion</div>
+                        <h2 class="cert-mini-title">{{ cert.course.title }}</h2>
+                    </div>
+                </div>
+                <div class="cert-card-body">
+                    <div class="cert-meta-row">
+                        <span><i class="bi bi-person me-1"></i>{{ cert.course.instructor.full_name }}</span>
+                        <span>{{ cert.completed_date.strftime('%b %d, %Y') }}</span>
+                    </div>
+                    <div class="cert-meta-row">
+                        <span><i class="bi bi-file-text me-1"></i>{{ cert.total_lessons }} lessons</span>
+                        {% if cert.total_minutes > 0 %}
+                            <span><i class="bi bi-clock me-1"></i>{% if cert.total_minutes >= 60 %}{{ cert.total_minutes // 60 }}h {{ cert.total_minutes % 60 }}m{% else %}{{ cert.total_minutes }}m{% endif %}</span>
+                        {% endif %}
+                    </div>
+                    <span class="cert-id-chip">{{ cert.certificate_id }}</span>
+                    <div class="cert-actions">
+                        <a href="{{ url_for('course_certificate', course_id=cert.course.id) }}" class="course-card-horizontal-button btn-explore">
+                            <i class="bi bi-eye"></i> Preview
+                        </a>
+                        <a href="{{ url_for('download_certificate', course_id=cert.course.id) }}" class="course-card-horizontal-button btn-enroll">
+                            <i class="bi bi-download"></i> PDF
+                        </a>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-body">
+            <span class="empty-state-icon"><i class="bi bi-award"></i></span>
+            <div>
+                <h3 class="empty-state-title">No certificates yet</h3>
+                <p class="empty-state-text">Finish 100% of any enrolled course to unlock its printable PDF certificate here.</p>
+            </div>
+        </div>
+        <a href="{{ url_for('view_courses') }}" class="btn btn-primary btn-sm px-3">
+            Browse courses <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

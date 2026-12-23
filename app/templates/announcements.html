@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Announcements - LearnHub{% endblock %}
+
+{% block breadcrumb %}
+    <div style="line-height: 1.2;">
+        <div style="font-size: 0.9rem; font-weight: 700; color: var(--ink);">Announcements</div>
+        <div style="font-size: 0.72rem; color: var(--muted); font-weight: 400;">
+            {% if user.role == 'instructor' %}
+                Broadcast updates to students enrolled in any of your courses.
+            {% else %}
+                Updates and broadcasts from instructors across your enrolled courses.
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ann-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xs);
+        padding: 0.95rem 1.15rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .ann-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.4rem;
+    }
+
+    .ann-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.94rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 0;
+    }
+
+    .ann-message {
+        font-size: 0.84rem;
+        color: var(--ink-secondary);
+        line-height: 1.55;
+        margin: 0 0 0.55rem;
+        white-space: pre-line;
+    }
+
+    .ann-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        font-size: 0.74rem;
+        color: var(--muted);
+    }
+
+    .ann-course-link {
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .ann-course-link:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if user.role == 'instructor' and my_courses and announcements %}
+<div class="d-flex justify-content-end mb-3">
+    <button type="button" class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#composeAnnModal">
+        <i class="bi bi-megaphone me-1"></i> New announcement
+    </button>
+</div>
+{% endif %}
+
+{% if announcements %}
+    <div>
+        {% for ann in announcements %}
+            <article class="ann-card">
+                <div class="ann-top">
+                    <h2 class="ann-title">{{ ann.title }}</h2>
+                    <span class="course-card-horizontal-category">{{ ann.course.category or 'General' }}</span>
+                </div>
+                <p class="ann-message">{{ ann.message }}</p>
+                <div class="ann-meta">
+                    <a href="{{ url_for('view_course', course_id=ann.course.id) }}" class="ann-course-link">
+                        <i class="bi bi-book me-1"></i>{{ ann.course.title }}
+                    </a>
+                    <span><i class="bi bi-person me-1"></i>{{ ann.instructor.full_name }}</span>
+                    <span><i class="bi bi-clock me-1"></i>{{ ann.created_at.strftime('%b %d, %Y · %H:%M') }}</span>
+                    {% if user.role == 'instructor' and ann.instructor_id == user.id %}
+                        <span class="ms-auto d-inline-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.72rem;"
+                                    data-bs-toggle="modal" data-bs-target="#editAnnModal{{ ann.id }}">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </button>
+                            <form method="POST" action="{{ url_for('delete_announcement', ann_id=ann.id) }}" style="margin: 0;"
+                                  onsubmit="return confirm('Delete this announcement?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size: 0.72rem;">
+                                    <i class="bi bi-trash me-1"></i>Delete
+                                </button>
+                            </form>
+                        </span>
+                    {% endif %}
+                </div>
+            </article>
+
+            {% if user.role == 'instructor' and ann.instructor_id == user.id %}
+                <!-- Edit Announcement Modal -->
+                <div class="modal fade" id="editAnnModal{{ ann.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title"><i class="bi bi-pencil text-primary"></i> Edit announcement</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form method="POST" action="{{ url_for('edit_announcement', ann_id=ann.id) }}">
+                                <div class="modal-body" style="padding: 1.15rem 1.25rem;">
+                                    <div class="mb-3 px-3 py-2 rounded" style="background: var(--surface-subtle); border: 1px solid var(--line); font-size: 0.78rem;">
+                                        <span class="text-muted">Course:</span> <strong>{{ ann.course.title }}</strong>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="editAnnTitle{{ ann.id }}" class="form-label">Title</label>
+                                        <input type="text" id="editAnnTitle{{ ann.id }}" name="title" class="form-control form-control-sm" value="{{ ann.title }}" maxlength="160" required>
+                                    </div>
+                                    <div>
+                                        <label for="editAnnMsg{{ ann.id }}" class="form-label">Message</label>
+                                        <textarea id="editAnnMsg{{ ann.id }}" name="message" class="form-control form-control-sm" rows="4" required>{{ ann.message }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-primary btn-sm px-3">Save changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-body">
+            <span class="empty-state-icon"><i class="bi bi-megaphone"></i></span>
+            <div>
+                <h3 class="empty-state-title">No announcements yet</h3>
+                <p class="empty-state-text">
+                    {% if user.role == 'instructor' %}
+                        Send your first course broadcast to notify all enrolled students.
+                    {% else %}
+                        When your instructors post course updates, they'll appear right here.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        {% if user.role == 'instructor' and my_courses %}
+            <button type="button" class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#composeAnnModal">
+                <i class="bi bi-megaphone me-1"></i> Post announcement
+            </button>
+        {% else %}
+            <a href="{{ url_for('view_courses') }}" class="btn btn-outline-secondary btn-sm px-3">Browse courses</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+{% if user.role == 'instructor' and my_courses %}
+<!-- Instructor Compose Announcement Modal -->
+<div class="modal fade" id="composeAnnModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-megaphone text-primary"></i> New announcement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="composeAnnForm" method="POST" action="{{ url_for('post_announcement', course_id=my_courses[0].id) }}">
+                <div class="modal-body" style="padding: 1.15rem 1.25rem;">
+                    <div class="mb-3">
+                        <label for="annCourseSelect" class="form-label">Course</label>
+                        <select id="annCourseSelect" class="form-select form-select-sm" required>
+                            {% for c in my_courses %}
+                                <option value="{{ url_for('post_announcement', course_id=c.id) }}">
+                                    {{ c.title }} ({{ c.enrollments|length }} student{% if c.enrollments|length != 1 %}s{% endif %})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="composeTitle" class="form-label">Title</label>
+                        <input type="text" id="composeTitle" name="title" class="form-control form-control-sm" maxlength="160" required placeholder="e.g., New lesson published">
+                    </div>
+                    <div>
+                        <label for="composeMessage" class="form-label">Message</label>
+                        <textarea id="composeMessage" name="message" class="form-control form-control-sm" rows="4" required placeholder="Write your message for enrolled students..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm px-3">Send announcement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if user.role == 'instructor' and my_courses %}
+<script>
+    (function () {
+        var select = document.getElementById('annCourseSelect');
+        var form = document.getElementById('composeAnnForm');
+        if (select && form) {
+            select.addEventListener('change', function () {
+                form.setAttribute('action', select.value);
+            });
+        }
+    })();
+</script>
+{% endif %}
+{% endblock %}

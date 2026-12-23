@@ -1,517 +1,396 @@
 {% extends "base.html" %}
 
-{% block title %}{{ lesson.title }} - E-Learning Platform{% endblock %}
+{% block title %}{{ lesson.title }} - {{ course.title }} - LearnHub{% endblock %}
 
-{% set back_button = {'url': url_for('view_course', course_id=course.id), 'label': 'Back to Course'} %}
+{% block breadcrumb %}
+    <a href="{{ url_for('dashboard') }}" class="text-decoration-none text-muted">Dashboard</a> &middot;
+    <a href="{{ url_for('view_course', course_id=course.id) }}" class="text-decoration-none text-muted">{{ course.title }}</a> &middot;
+    <strong>Lesson {{ lesson.lesson_number }}</strong>
+{% endblock %}
 
-{% block content %}
+{% block extra_css %}
 <style>
-    /* Mobile-first responsive design for lesson detail */
-    @media (max-width: 768px) {
-        .lesson-card {
-            margin-bottom: 0.5rem;
+    .lp-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 1.15rem;
+        align-items: start;
+    }
+
+    /* Unified Lesson Reader Card */
+    .lp-reader {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xs);
+        overflow: hidden;
+    }
+
+    .lp-accent-bar {
+        height: 3px;
+        background: var(--accent);
+    }
+
+    .lp-header {
+        padding: 1.25rem 1.5rem 1rem;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .lp-badges {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.55rem;
+    }
+
+    .lp-lesson-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.18rem 0.55rem;
+        border-radius: 6px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .lp-duration-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.74rem;
+        font-weight: 500;
+        color: var(--muted);
+    }
+
+    .lp-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+        margin: 0 0 0.55rem;
+        line-height: 1.22;
+    }
+
+    .lp-meta-row {
+        display: flex;
+        align-items: center;
+        gap: 1.15rem;
+        flex-wrap: wrap;
+        font-size: 0.78rem;
+        color: var(--muted);
+    }
+
+    .lp-meta-row strong {
+        color: var(--ink-secondary);
+        font-weight: 600;
+    }
+
+    .lp-body {
+        padding: 1.4rem 1.5rem;
+        min-height: 220px;
+    }
+
+    .lp-prose {
+        max-width: 70ch;
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+        line-height: 1.72;
+        word-break: break-word;
+    }
+
+    .lp-prose h1,
+    .lp-prose h2,
+    .lp-prose h3,
+    .lp-prose h4 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--ink);
+        font-weight: 700;
+        margin: 0 0 0.6rem;
+        letter-spacing: -0.015em;
+    }
+
+    .lp-prose h3 {
+        font-size: 1.05rem;
+    }
+
+    .lp-prose p {
+        margin: 0 0 0.9rem;
+    }
+
+    .lp-prose p:last-child {
+        margin-bottom: 0;
+    }
+
+    .lp-prose code {
+        background: var(--surface-subtle);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        padding: 0.12rem 0.4rem;
+        border-radius: 5px;
+        font-size: 0.84em;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .lp-prose pre {
+        background: var(--ink);
+        color: #E2E8F0;
+        padding: 0.9rem 1rem;
+        border-radius: var(--radius-sm);
+        overflow-x: auto;
+        font-size: 0.82rem;
+        margin: 0.9rem 0;
+    }
+
+    .lp-prose pre code {
+        background: transparent;
+        border: none;
+        color: inherit;
+        padding: 0;
+    }
+
+    .lp-footer {
+        padding: 0.85rem 1.5rem;
+        background: var(--surface-subtle);
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .lp-counter {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Syllabus Sidebar */
+    .lp-syllabus {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xs);
+        overflow: hidden;
+        position: sticky;
+        top: 68px;
+    }
+
+    .lp-syllabus-header {
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+    }
+
+    .lp-syllabus-course {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--ink);
+        text-decoration: none;
+        display: block;
+        line-height: 1.3;
+    }
+
+    .lp-syllabus-course:hover {
+        color: var(--accent);
+    }
+
+    .lp-syllabus-sub {
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-top: 0.15rem;
+        display: block;
+    }
+
+    .lp-syllabus-list {
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    .lp-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.62rem 0.9rem;
+        border-bottom: 1px solid var(--line);
+        text-decoration: none;
+        color: var(--ink-secondary);
+        font-size: 0.8rem;
+        font-weight: 500;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lp-nav-item:last-child {
+        border-bottom: none;
+    }
+
+    .lp-nav-item:hover {
+        background: var(--surface-subtle);
+        color: var(--ink);
+    }
+
+    .lp-nav-item.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .lp-nav-num {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .lp-nav-item.active .lp-nav-num {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+    }
+
+    .lp-nav-title {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .lp-nav-dur {
+        font-size: 0.7rem;
+        color: var(--muted);
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .lp-syllabus-footer {
+        padding: 0.7rem 0.9rem;
+        border-top: 1px solid var(--line);
+        background: var(--surface-subtle);
+    }
+
+    @media (max-width: 991.98px) {
+        .lp-grid {
+            grid-template-columns: 1fr;
         }
-        
-        .card {
-            border-radius: 8px;
-            margin-bottom: 0.4rem;
-        }
-        
-        h1 {
-            font-size: 1rem;
-            margin-bottom: 0.3rem;
-        }
-        
-        .lesson-content {
-            font-size: 0.85rem;
-            line-height: 1.5;
+        .lp-syllabus {
+            position: static;
         }
     }
-    
-    @media (max-width: 480px) {
-        /* Hide unnecessary sections on mobile - show only title and nav buttons */
-        .row.mb-3 .col-md-9 .card.lesson-card .row.text-muted {
-            display: none !important;
+
+    @media (max-width: 575.98px) {
+        .lp-header,
+        .lp-body,
+        .lp-footer {
+            padding-left: 1rem;
+            padding-right: 1rem;
         }
-        
-        .row.mb-3 .col-md-9 .card.lesson-card .d-flex.mb-3 .text-end {
-            display: none !important;
-        }
-        
-        /* Hide all desktop sections except what we need */
-        .row.mb-3 .col-md-3 {
-            display: none !important;
-        }
-        
-        .row.mb-3:nth-of-type(n+2) {
-            display: none !important;
-        }
-        
-        /* Keep first row (lesson title) */
-        .lesson-page-container .row.mb-3:first-of-type {
-            display: block !important;
-            margin-bottom: 0.5rem !important;
-        }
-        
-        .row.mb-3 {
-            margin-bottom: 0 !important;
-        }
-        
-        /* Lesson card - keep minimal */
-        .lesson-card {
-            padding: 0 !important;
-            border: none !important;
-            background: transparent !important;
-            box-shadow: none !important;
-        }
-        
-        .lesson-card .card-body {
-            padding: 0.3rem 0 !important;
-        }
-        
-        /* Mobile Course Navigation - Always Visible */
-        .mobile-course-nav {
-            margin-bottom: 0.5rem !important;
-        }
-        
-        .mobile-course-nav .card {
-            border-radius: 8px;
-            border: none;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-        
-        .mobile-course-nav .card-header {
-            padding: 0.4rem !important;
-            font-size: 0.75rem !important;
-            background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%) !important;
-        }
-        
-        .mobile-course-nav .card-header h6 {
-            font-size: 0.7rem !important;
-            margin: 0;
-        }
-        
-        .mobile-course-nav .list-group-item {
-            padding: 0 !important;
-            font-size: 0.7rem !important;
-            border: 1px solid #e9ecef;
-            display: flex;
-            align-items: center;
-            gap: 0;
-            margin-bottom: 0 !important;
-        }
-        
-        .mobile-course-nav .list-group-item .badge {
-            flex-shrink: 0;
-            margin: 0 !important;
-            padding: 0.4rem 0.3rem !important;
-            border-radius: 0 !important;
-            min-width: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .mobile-course-nav .list-group-item .small {
-            flex: 1;
-            padding: 0.4rem 0.5rem 0.4rem 0.4rem;
-            margin: 0;
-        }
-        
-        .mobile-course-nav .list-group-item.active {
-            background-color: #0066cc !important;
-            border-color: #0066cc !important;
-            color: white !important;
-        }
-        
-        .mobile-course-nav .list-group-item:hover {
-            background-color: #f8f9fa;
-        }
-        
-        .mobile-course-nav .list-group-item.active:hover {
-            background-color: #0052a3 !important;
-        }
-        
-        .mobile-course-nav .badge {
-            font-size: 0.6rem !important;
-            padding: 0.25rem 0.4rem !important;
-        }
-        
-        /* Lesson duration/metadata section */
-        .lesson-metadata {
-            background: linear-gradient(135deg, #f0f7ff 0%, #e7f1ff 100%);
-            border: 1px solid #b3d9ff;
-            border-radius: 8px;
-            padding: 0.4rem !important;
-            font-size: 0.65rem;
-            margin-bottom: 0.5rem !important;
-            text-align: center;
-            color: #0066cc;
-        }
-        
-        /* Navigation buttons - 1x3 grid layout */
-        .row.mb-4 {
-            display: block !important;
-            margin: 0.5rem 0 !important;
-            padding: 0 !important;
-        }
-        
-        .row.mb-4 .col-md-9 {
-            padding: 0 !important;
-        }
-        
-        .row.mb-4 .d-flex.justify-content-between {
-            display: grid !important;
-            grid-template-columns: 1fr auto 1fr;
-            gap: 0.3rem;
-            align-items: center;
-        }
-        
-        .row.mb-4 .d-flex > div {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        .row.mb-4 .d-flex > div:nth-child(1) {
-            grid-column: 1;
-            justify-content: flex-start;
-        }
-        
-        .row.mb-4 .d-flex > div:nth-child(2) {
-            grid-column: 2;
-            justify-content: center;
-        }
-        
-        .row.mb-4 .d-flex > div:nth-child(3) {
-            grid-column: 3;
-            justify-content: flex-end;
-        }
-        
-        /* Button styling for 1x3 grid */
-        .btn-outline-primary,
-        .btn-outline-secondary {
-            width: auto !important;
-            padding: 0.3rem 0.4rem !important;
-            font-size: 0.65rem !important;
-            margin: 0 !important;
-            white-space: nowrap;
-            line-height: 1.2;
-        }
-        
-        .btn-outline-primary i,
-        .btn-outline-secondary i {
-            font-size: 0.55rem !important;
-            margin: 0 2px;
-        }
-        
-        .btn-outline-primary:disabled,
-        .btn-outline-secondary:disabled {
-            opacity: 0.5;
-        }
-        
-        /* Text center styling for lesson counter */
-        .text-center {
-            padding: 0 !important;
-            font-size: 0.6rem !important;
-            line-height: 1.2;
-        }
-        
-        .text-center .text-muted {
-            color: inherit !important;
-        }
-        
-        /* Show Course Name only - below navigation buttons */
-        .row:has(.bg-light) {
-            display: block !important;
-            margin-top: 0.5rem !important;
-            margin-bottom: 3.5rem !important;
-        }
-        
-        .row:has(.bg-light) .col-md-9 {
-            padding: 0 !important;
-        }
-        
-        .row:has(.bg-light) .card.bg-light {
-            background: linear-gradient(135deg, #f0f7ff 0%, #e7f1ff 100%) !important;
-            border: 1px solid #b3d9ff !important;
-            border-radius: 8px;
-            padding: 0.4rem !important;
-            text-align: center;
-        }
-        
-        .row:has(.bg-light) .card-body {
-            padding: 0 !important;
-        }
-        
-        .row:has(.bg-light) .row.text-center {
-            flex-direction: row !important;
-            display: flex !important;
-            gap: 0 !important;
-            justify-content: center;
-        }
-        
-        .row:has(.bg-light) .col-md-4 {
-            flex: none !important;
-            margin-bottom: 0 !important;
-        }
-        
-        .row:has(.bg-light) .col-md-4:nth-child(2),
-        .row:has(.bg-light) .col-md-4:nth-child(3) {
-            display: none !important;
-        }
-        
-        .row:has(.bg-light) .col-md-4 strong {
-            font-size: 0.6rem;
-            display: none;
-            color: #0066cc;
-        }
-        
-        .row:has(.bg-light) .col-md-4 a {
-            font-size: 0.7rem;
-            color: #0066cc;
-            font-weight: 600;
-        }
-        
-        /* Lesson title */
-        h1 {
-            font-size: 1rem;
-            margin: 0.3rem 0 0.2rem 0;
-        }
-        
-        .badge {
-            font-size: 0.6rem !important;
-            padding: 0.25rem 0.4rem !important;
-        }
-        
-        /* Remove padding and margins for row/col */
-        .row {
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-        }
-        
-        .col-md-9,
-        .col-md-3 {
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-        }
-        
-        /* Fixed footer */
-        body {
-            padding-bottom: 4rem;
-        }
-        
-        footer {
-            position: fixed !important;
-            bottom: 0 !important;
-            left: 0 !important;
-            right: 0 !important;
-            width: 100% !important;
-            margin-top: 2rem;
-            z-index: 100;
-        }
-    }
-        
-        .text-end {
-            text-align: end;
-        }
-        
-        small {
-            font-size: 0.75rem !important;
+        .lp-title {
+            font-size: 1.2rem;
         }
     }
 </style>
+{% endblock %}
 
-<!-- Mobile-optimized Lesson Page -->
-<div class="lesson-page-container">
-<div class="row mb-3">
-    <div class="col-md-9">
-        <div class="card lesson-card bg-light">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div>
-                        <span class="badge bg-primary badge-pill me-2">
-                            Lesson {{ lesson.lesson_number }}
-                        </span>
-                        <h1 class="mt-2">{{ lesson.title }}</h1>
-                    </div>
-                    <div class="text-end">
-                        <small class="text-muted d-block">
-                            <i class="bi bi-clock"></i> {{ lesson.duration_minutes }} minutes
-                        </small>
-                    </div>
-                </div>
+{% block content %}
+{% set sorted_lessons = course.lessons|sort(attribute='lesson_number') %}
+{% set prev_lesson = sorted_lessons|selectattr('lesson_number', 'lessthan', lesson.lesson_number)|list|last %}
+{% set next_lesson = sorted_lessons|selectattr('lesson_number', 'greaterthan', lesson.lesson_number)|list|first %}
 
-                <div class="row text-muted">
-                    <div class="col-md-6">
-                        <small>
-                            <i class="bi bi-person"></i> 
-                            Instructor: <strong>{{ lesson.created_by.full_name }}</strong>
-                        </small>
-                    </div>
-                    <div class="col-md-6 text-end">
-                        <small>
-                            <i class="bi bi-calendar"></i> 
-                            Updated: <strong>{{ lesson.updated_at.strftime('%B %d, %Y') }}</strong>
-                        </small>
-                    </div>
-                </div>
+<div class="lp-grid">
+    <!-- Left: Unified Lesson Reader -->
+    <article class="lp-reader">
+        <div class="lp-accent-bar"></div>
+
+        <header class="lp-header">
+            <div class="lp-badges">
+                <span class="lp-lesson-pill">Lesson {{ lesson.lesson_number }} of {{ sorted_lessons|length }}</span>
+                {% if lesson.duration_minutes %}
+                    <span class="lp-duration-pill"><i class="bi bi-clock"></i> {{ lesson.duration_minutes }} min</span>
+                {% endif %}
+            </div>
+            <h1 class="lp-title">{{ lesson.title }}</h1>
+            <div class="lp-meta-row">
+                <span><i class="bi bi-person me-1"></i><strong>{{ lesson.created_by.full_name }}</strong></span>
+                <span><i class="bi bi-calendar3 me-1"></i>Updated <strong>{{ lesson.updated_at.strftime('%b %d, %Y') }}</strong></span>
+            </div>
+        </header>
+
+        <div class="lp-body">
+            <div class="lp-prose">
+                {{ lesson.content|replace('\n', '<br>')|safe }}
             </div>
         </div>
-    </div>
 
-    <!-- Navigation Sidebar - Desktop Only -->
-    <div class="col-md-3 d-none d-md-block">
-        <div class="card sticky-top" style="top: 70px;">
-            <div class="card-header bg-light">
-                <h6 class="mb-0">Course Navigation</h6>
-            </div>
-            <div class="list-group list-group-flush">
-                {% set sorted_lessons = course.lessons|sort(attribute='lesson_number') %}
-                {% for l in sorted_lessons %}
-                    <a href="{{ url_for('view_lesson', lesson_id=l.id) }}" 
-                       class="list-group-item list-group-item-action {% if l.id == lesson.id %}active{% endif %}">
-                        <span class="badge bg-secondary me-2">{{ l.lesson_number }}</span>
-                        <span class="small">{{ l.title }}</span>
-                    </a>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Mobile Course Navigation - Always Visible -->
-<div class="mobile-course-nav d-md-none mb-3">
-    <div class="card">
-        <div class="card-header bg-primary text-white">
-            <h6 class="mb-0">
-                <i class="bi bi-list"></i> Course Navigation
-            </h6>
-        </div>
-        <div class="list-group list-group-flush">
-            {% set sorted_lessons = course.lessons|sort(attribute='lesson_number') %}
-            {% for l in sorted_lessons %}
-                <a href="{{ url_for('view_lesson', lesson_id=l.id) }}" 
-                   class="list-group-item list-group-item-action {% if l.id == lesson.id %}active{% endif %}">
-                    <span class="badge bg-secondary me-2">{{ l.lesson_number }}</span>
-                    <span class="small">{{ l.title }}</span>
-                </a>
-            {% endfor %}
-        </div>
-    </div>
-</div>
-
-<!-- Lesson Content -->
-<div class="row mb-3">
-    <div class="col-md-9">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Lesson Content</h5>
-            </div>
-            <div class="card-body">
-                <div class="lesson-content text-break" style="line-height: 1.8;">
-                    {{ lesson.content|replace('\n', '<br>')|safe }}
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Lesson Metadata Section -->
-<div class="lesson-metadata d-md-none">
-    <i class="bi bi-clock"></i> {{ lesson.duration_minutes }} minutes
-</div>
-
-<!-- Navigation Between Lessons -->
-<div class="row mb-4">
-    <div class="col-md-9">
-        <div class="d-flex justify-content-between align-items-center">
-            {% set prev_lesson = course.lessons|selectattr('lesson_number', 'lessthan', lesson.lesson_number)|sort(attribute='lesson_number')|last %}
-            {% set next_lesson = course.lessons|selectattr('lesson_number', 'greaterthan', lesson.lesson_number)|sort(attribute='lesson_number')|first %}
-            
+        <footer class="lp-footer">
             <div>
                 {% if prev_lesson %}
-                    <a href="{{ url_for('view_lesson', lesson_id=prev_lesson.id) }}" class="btn btn-outline-primary">
-                        <i class="bi bi-chevron-left"></i> Previous Lesson
+                    <a href="{{ url_for('view_lesson', lesson_id=prev_lesson.id) }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-chevron-left me-1"></i> Previous
                     </a>
                 {% else %}
-                    <button class="btn btn-outline-secondary" disabled>
-                        <i class="bi bi-chevron-left"></i> Previous Lesson
+                    <button type="button" class="btn btn-outline-secondary btn-sm" disabled>
+                        <i class="bi bi-chevron-left me-1"></i> Previous
                     </button>
                 {% endif %}
             </div>
 
-            <div class="text-center">
-                <small class="text-muted">
-                    Lesson {{ lesson.lesson_number }} of {{ course.lessons|length }}
-                </small>
-            </div>
+            <span class="lp-counter">Lesson {{ lesson.lesson_number }} of {{ sorted_lessons|length }}</span>
 
             <div>
                 {% if next_lesson %}
-                    <a href="{{ url_for('view_lesson', lesson_id=next_lesson.id) }}" class="btn btn-outline-primary">
-                        Next Lesson <i class="bi bi-chevron-right"></i>
+                    <a href="{{ url_for('view_lesson', lesson_id=next_lesson.id) }}" class="btn btn-primary btn-sm">
+                        Next lesson <i class="bi bi-chevron-right ms-1"></i>
                     </a>
                 {% else %}
-                    <div>
-                        <button class="btn btn-outline-secondary" disabled>
-                            Next Lesson <i class="bi bi-chevron-right"></i>
-                        </button>
-                        <small class="d-block mt-2 text-success">
-                            <i class="bi bi-check-circle"></i> You've completed this course!
-                        </small>
-                    </div>
+                    <a href="{{ url_for('view_course', course_id=course.id) }}" class="btn btn-sm" style="background: var(--success); border-color: var(--success); color: #fff;">
+                        <i class="bi bi-check2-circle me-1"></i> Back to course
+                    </a>
                 {% endif %}
             </div>
+        </footer>
+    </article>
+
+    <!-- Right: Sticky Course Syllabus -->
+    <aside class="lp-syllabus" aria-label="Course syllabus">
+        <div class="lp-syllabus-header">
+            <a href="{{ url_for('view_course', course_id=course.id) }}" class="lp-syllabus-course">{{ course.title }}</a>
+            <span class="lp-syllabus-sub">{{ sorted_lessons|length }} lesson{% if sorted_lessons|length != 1 %}s{% endif %} &middot; {{ course.category or 'General' }}</span>
         </div>
-    </div>
-</div>
 
-<!-- Course Info Card -->
-<div class="row">
-    <div class="col-md-9">
-        <div class="card bg-light">
-            <div class="card-body">
-                <div class="row text-center">
-                    <div class="col-md-4">
-                        <strong class="d-block">Course</strong>
-                        <a href="{{ url_for('view_course', course_id=course.id) }}" class="text-decoration-none">
-                            {{ course.title }}
-                        </a>
-                    </div>
-                    <div class="col-md-4">
-                        <strong class="d-block">Instructor</strong>
-                        {{ course.instructor.full_name }}
-                    </div>
-                    <div class="col-md-4">
-                        <strong class="d-block">Total Lessons</strong>
-                        {{ course.lessons|length }}
-                    </div>
-                </div>
-            </div>
+        <nav class="lp-syllabus-list">
+            {% for l in sorted_lessons %}
+                <a href="{{ url_for('view_lesson', lesson_id=l.id) }}" class="lp-nav-item {% if l.id == lesson.id %}active{% endif %}">
+                    <span class="lp-nav-num">{{ l.lesson_number }}</span>
+                    <span class="lp-nav-title">{{ l.title }}</span>
+                    {% if l.duration_minutes %}
+                        <span class="lp-nav-dur">{{ l.duration_minutes }}m</span>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </nav>
+
+        <div class="lp-syllabus-footer">
+            <a href="{{ url_for('view_course', course_id=course.id) }}" class="btn btn-outline-secondary btn-sm w-100">
+                <i class="bi bi-arrow-left me-1"></i> Course overview
+            </a>
         </div>
-    </div>
+    </aside>
 </div>
-
-<style>
-    .lesson-card {
-        margin-bottom: 0;
-    }
-
-    .lesson-card .card-body {
-        padding: 1rem;
-    }
-
-    .lesson-content {
-        font-size: 1.1rem;
-        color: #333;
-    }
-    
-    .lesson-content code {
-        background-color: #f5f5f5;
-        padding: 0.2rem 0.5rem;
-        border-radius: 0.25rem;
-        font-family: 'Courier New', monospace;
-    }
-</style>
 {% endblock %}

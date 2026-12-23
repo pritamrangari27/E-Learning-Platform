@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Completion Rates - LearnHub{% endblock %}
+
+{% block breadcrumb %}
+    <div style="line-height: 1.2;">
+        <div style="font-size: 0.9rem; font-weight: 700; color: var(--ink);">Completion rates by course</div>
+        <div style="font-size: 0.72rem; color: var(--muted); font-weight: 400;">Student completion performance across all your published courses.</div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cr-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xs);
+        overflow: hidden;
+    }
+
+    .cr-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+    }
+
+    .cr-table th {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        padding: 0.65rem 1rem;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface-subtle);
+        text-align: left;
+    }
+
+    .cr-table td {
+        padding: 0.68rem 1rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+    }
+
+    .cr-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .cr-table tbody tr:hover {
+        background: #FAFCFF;
+    }
+
+    .cr-bar-track {
+        height: 7px;
+        border-radius: 999px;
+        background: #E2E8F0;
+        overflow: hidden;
+        flex: 1;
+    }
+
+    .cr-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--success);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="kpi-strip" aria-label="Completion summary">
+    <div class="kpi-item">
+        <div>
+            <div class="kpi-label">Courses</div>
+            <div class="kpi-value">{{ total_courses }}</div>
+        </div>
+        <span class="kpi-icon blue"><i class="bi bi-collection"></i></span>
+    </div>
+    <div class="kpi-item">
+        <div>
+            <div class="kpi-label">Enrollments</div>
+            <div class="kpi-value">{{ total_enrollments }}</div>
+        </div>
+        <span class="kpi-icon slate"><i class="bi bi-people"></i></span>
+    </div>
+    <div class="kpi-item">
+        <div>
+            <div class="kpi-label">Completed</div>
+            <div class="kpi-value">{{ total_completed }}</div>
+        </div>
+        <span class="kpi-icon teal"><i class="bi bi-award"></i></span>
+    </div>
+    <div class="kpi-item">
+        <div>
+            <div class="kpi-label">Overall rate</div>
+            <div class="kpi-value">{{ overall_rate }}%</div>
+        </div>
+        <span class="kpi-icon amber"><i class="bi bi-check2-circle"></i></span>
+    </div>
+</section>
+
+{% if course_stats %}
+    <div class="filter-toolbar">
+        <div class="search-field">
+            <i class="bi bi-search"></i>
+            <input type="text" id="crSearch" placeholder="Search by course or category..." autocomplete="off">
+        </div>
+    </div>
+
+    <div class="cr-card">
+        <div class="table-responsive">
+            <table class="cr-table" id="crTable">
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Category</th>
+                        <th>Lessons</th>
+                        <th>Students</th>
+                        <th>Completion rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in course_stats %}
+                        <tr data-search="{{ (row.course.title ~ ' ' ~ (row.course.category or 'General')) | lower }}">
+                            <td>
+                                <a href="{{ url_for('view_course', course_id=row.course.id) }}" class="fw-semibold text-decoration-none" style="color: var(--ink);">
+                                    {{ row.course.title }}
+                                </a>
+                            </td>
+                            <td class="text-muted">{{ row.course.category or 'General' }}</td>
+                            <td class="text-muted">{{ row.lessons }}</td>
+                            <td class="text-muted">{{ row.enrollments }}</td>
+                            <td style="min-width: 190px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="cr-bar-track">
+                                        <div class="cr-bar-fill" style="width: {{ row.rate }}%;"></div>
+                                    </div>
+                                    <span style="font-size: 0.74rem; font-weight: 700; min-width: 72px; text-align: right; font-variant-numeric: tabular-nums;">
+                                        {{ row.completed }}/{{ row.enrollments }} ({{ row.rate }}%)
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-body">
+            <span class="empty-state-icon"><i class="bi bi-check2-square"></i></span>
+            <div>
+                <h3 class="empty-state-title">No courses yet</h3>
+                <p class="empty-state-text">Create a course from your dashboard to track completion rates here.</p>
+            </div>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm px-3">Back to dashboard</a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var input = document.getElementById('crSearch');
+        var table = document.getElementById('crTable');
+        if (!input || !table) return;
+        input.addEventListener('input', function () {
+            var q = input.value.trim().toLowerCase();
+            table.querySelectorAll('tbody tr').forEach(function (row) {
+                var hay = row.getAttribute('data-search') || '';
+                row.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
+            });
+        });
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}My Students - LearnHub{% endblock %}
+
+{% block breadcrumb %}
+    <div style="line-height: 1.2;">
+        <div style="font-size: 0.9rem; font-weight: 700; color: var(--ink);">My students</div>
+        <div style="font-size: 0.72rem; color: var(--muted); font-weight: 400;">Cross-course directory of students enrolled across your courses.</div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .st-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xs);
+        overflow: hidden;
+    }
+
+    .st-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+    }
+
+    .st-table th {
+        padding: 0.65rem 1rem;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        background: var(--surface-subtle);
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+    }
+
+    .st-table td {
+        padding: 0.7rem 1rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+    }
+
+    .st-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .st-table tbody tr:hover {
+        background: #FAFCFF;
+    }
+
+    .st-student-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .st-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-transform: uppercase;
+        flex-shrink: 0;
+    }
+
+    .st-name {
+        font-weight: 600;
+        color: var(--ink);
+        line-height: 1.25;
+    }
+
+    .st-email {
+        font-size: 0.72rem;
+        color: var(--muted);
+    }
+
+    .st-course-link {
+        font-weight: 600;
+        color: var(--ink);
+        text-decoration: none;
+    }
+
+    .st-course-link:hover {
+        color: var(--accent);
+    }
+
+    .st-progress-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 120px;
+    }
+
+    .st-progress-pct {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        min-width: 32px;
+    }
+
+    .st-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.16rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.68rem;
+        font-weight: 700;
+    }
+
+    .st-status.done { background: var(--success-soft); color: var(--success); }
+    .st-status.prog { background: var(--warning-soft); color: var(--warning); }
+    .st-status.new  { background: #F1F5F9; color: var(--muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="kpi-strip" aria-label="Student metrics">
+    <div class="kpi-item">
+        <div>
+            <div class="kpi-label">Unique students</div>
+            <div class="kpi-value">{{ unique_students }}</div>
+        </div>
+        <span class="kpi-icon blue"><i class="bi bi-people"></i></span>
+    </div>
+    <div class="kpi-item">
+        <div>
+            <div class="kpi-label">Enrollments</div>
+            <div class="kpi-value">{{ total_enrollments }}</div>
+        </div>
+        <span class="kpi-icon slate"><i class="bi bi-collection"></i></span>
+    </div>
+    <div class="kpi-item">
+        <div>
+            <div class="kpi-label">Completed</div>
+            <div class="kpi-value">{{ completed_count }}</div>
+        </div>
+        <span class="kpi-icon teal"><i class="bi bi-check2-circle"></i></span>
+    </div>
+    <div class="kpi-item">
+        <div>
+            <div class="kpi-label">Avg. progress</div>
+            <div class="kpi-value">{{ "%.0f"|format(avg_progress) }}%</div>
+        </div>
+        <span class="kpi-icon amber"><i class="bi bi-graph-up"></i></span>
+    </div>
+</section>
+
+{% if enrollments %}
+    <div class="filter-toolbar">
+        <div class="search-field">
+            <i class="bi bi-search"></i>
+            <input type="text" id="studentSearch" placeholder="Search by student, email, or course..." autocomplete="off">
+        </div>
+        <select id="studentCourseFilter" class="form-select form-select-sm" style="max-width: 240px;">
+            <option value="all">All courses</option>
+            {% for c in my_courses %}
+                <option value="{{ c.id }}">{{ c.title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="st-card">
+        <div class="table-responsive">
+            <table class="st-table" id="studentsTable">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Progress</th>
+                        <th>Status</th>
+                        <th>Enrolled</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in enrollments %}
+                        {% set pct = (e.progress or 0)|int %}
+                        <tr data-search="{{ (e.student.full_name ~ ' ' ~ e.student.email ~ ' ' ~ e.course.title) | lower }}"
+                            data-course-id="{{ e.course.id }}">
+                            <td>
+                                <div class="st-student-cell">
+                                    <span class="st-avatar">{{ (e.student.full_name or e.student.username)[:1] }}</span>
+                                    <div>
+                                        <div class="st-name">{{ e.student.full_name }}</div>
+                                        <div class="st-email">{{ e.student.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('view_course', course_id=e.course.id) }}" class="st-course-link">{{ e.course.title }}</a>
+                            </td>
+                            <td>
+                                <div class="st-progress-wrap">
+                                    <div class="course-card-horizontal-progress" style="flex: 1;">
+                                        <div class="course-card-horizontal-progress-bar" style="width: {{ pct }}%;"></div>
+                                    </div>
+                                    <span class="st-progress-pct">{{ pct }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if e.is_completed or pct >= 100 %}
+                                    <span class="st-status done"><i class="bi bi-check-circle-fill"></i> Completed</span>
+                                {% elif pct > 0 %}
+                                    <span class="st-status prog">In progress</span>
+                                {% else %}
+                                    <span class="st-status new">Not started</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted">{{ e.enrolled_at.strftime('%b %d, %Y') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-body">
+            <span class="empty-state-icon"><i class="bi bi-people"></i></span>
+            <div>
+                <h3 class="empty-state-title">No enrolled students yet</h3>
+                <p class="empty-state-text">Once students enroll in your courses, they'll appear in this directory with live progress.</p>
+            </div>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm px-3">Back to dashboard</a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var search = document.getElementById('studentSearch');
+        var filter = document.getElementById('studentCourseFilter');
+        var table = document.getElementById('studentsTable');
+        if (!table) return;
+
+        function apply() {
+            var q = search ? search.value.trim().toLowerCase() : '';
+            var cid = filter ? filter.value : 'all';
+            table.querySelectorAll('tbody tr').forEach(function (row) {
+                var hay = row.getAttribute('data-search') || '';
+                var rcid = row.getAttribute('data-course-id') || '';
+                var ok = (!q || hay.indexOf(q) !== -1) && (cid === 'all' || rcid === cid);
+                row.style.display = ok ? '' : 'none';
+            });
+        }
+
+        if (search) search.addEventListener('input', apply);
+        if (filter) filter.addEventListener('change', apply);
+    })();
+</script>
+{% endblock %}
